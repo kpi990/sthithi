@@ -13,14 +13,25 @@ export function Welcome({ go }: { go: Go }) {
   const { user } = useAccount();
   const w = Math.min(useWindowDimensions().width - 48, 400);
   return (
-    <Band kolam="#B347001F" rows={18} style={{ paddingTop: 26, gap: 14 }}>
-      <T style={{ fontFamily: f.d, fontSize: 26, lineHeight: 36, color: c.saffron, textAlign: 'center' }}>{BRAND.name}</T>
+    <Band kolam="#B347001F" rows={32} style={{ paddingTop: 26, gap: 14 }}>
+      <View style={{ alignItems: 'center' }}>
+        <T accessibilityRole="header" accessibilityLabel={BRAND.name} style={{ fontFamily: f.d, fontSize: 34, lineHeight: 44, letterSpacing: 5, paddingLeft: 5, color: c.saffron }}>{BRAND.name.toUpperCase()}</T>
+        <T style={{ fontFamily: f.m, fontSize: 11.5, lineHeight: 18, letterSpacing: 1.4, color: c.soft, textTransform: 'uppercase', textAlign: 'center' }}>{BRAND.line}</T>
+      </View>
       <View style={{ alignItems: 'center' }}><Dawn width={w} /></View>
       <H style={{ fontSize: 28, lineHeight: 41, textAlign: 'center', marginTop: 4 }}>{BRAND.tagline}</H>
-      <T style={{ textAlign: 'center' }}>Make a vow and live it a day at a time, with a story, a mantra and one small step.</T>
+      <T style={{ textAlign: 'center' }}>Turn what you seek into a vow, and live it one day at a time.</T>
       <Button label="Make my first sankalpa" onPress={() => go('create')} />
       {accounts && !user ? <Button kind="plain" label="I already have an account" onPress={() => go('account')} /> : null}
       <Small style={{ textAlign: 'center' }}>No account needed. What you write stays on this device.</Small>
+      <Card style={{ marginTop: 10, gap: 16 }}>
+        {BRAND.ideas.map((x, i) => (
+          <View key={x.name} style={[st.row, { alignItems: 'flex-start', gap: 14 }]}>
+            <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: c.mist }}><T accessible={false} style={{ fontFamily: f.d, fontSize: 19, lineHeight: 26, color: c.saffron }}>{i + 1}</T></View>
+            <View style={{ flex: 1 }}><H2>{x.name}</H2><T>{x.text} {x.how}</T></View>
+          </View>
+        ))}
+      </Card>
     </Band>
   );
 }

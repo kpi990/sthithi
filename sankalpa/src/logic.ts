@@ -81,7 +81,7 @@ const unique = (v: Vow[]) => new Set(v.map((x) => x.id)).size === v.length;
 export function readBackup(raw: string): Vow[] | null {
   try {
     const d = JSON.parse(raw);
-    return d?.app === 'aruvia' && Array.isArray(d.vows) && d.vows.every(isVow) && unique(d.vows) ? d.vows : null;
+    return d?.app === 'sankora' && Array.isArray(d.vows) && d.vows.every(isVow) && unique(d.vows) ? d.vows : null;
   } catch { return null; }
 }
 /** Reads what this device saved. `damaged` means something could not be read, so the original must be kept aside. */
@@ -104,7 +104,7 @@ export function readState(raw: string | null): { state: State; damaged: boolean 
     };
   } catch { return { state: EMPTY, damaged: true }; }
 }
-export const writeBackup = (s: State) => JSON.stringify({ app: 'aruvia', v: 1, vows: s.vows });
+export const writeBackup = (s: State) => JSON.stringify({ app: 'sankora', v: 1, vows: s.vows });
 
 /** The same text for the same content, whatever order the keys are in. */
 export const canon = (x: unknown): string => JSON.stringify(x, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));

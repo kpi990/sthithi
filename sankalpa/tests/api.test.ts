@@ -8,7 +8,7 @@ const reply = (status: number, body: unknown) => ({ ok: status < 300, status, js
 beforeEach(() => {
   vi.stubEnv('RAZORPAY_KEY_ID', 'rzp_test_1'); vi.stubEnv('RAZORPAY_KEY_SECRET', SECRET); vi.stubEnv('PASS_SECRET', 'pass_secret');
   pay = { id: 'pay_ABC123456', order_id: 'order_XYZ98765', status: 'captured', amount: 99900, currency: 'INR', amount_refunded: 0, created_at: NOW / 1000 - 60, email: 'asha@example.com', contact: '+919876543210' };
-  order = { id: 'order_XYZ98765', amount: 99900, notes: { app: 'aruvia', plan: 'year' } };
+  order = { id: 'order_XYZ98765', amount: 99900, notes: { app: 'sankora', plan: 'year' } };
   calls = [];
   vi.stubGlobal('fetch', async (url: string, init: any) => {
     calls.push({ url, init });
@@ -48,7 +48,7 @@ describe('confirming a payment', () => {
     const base = pay, o = order;
     for (const [x, status] of [[{ status: 'failed' }, 402], [{ amount_refunded: 100 }, 402], [{ amount: 100 }, 402], [{ currency: 'USD' }, 402]] as const) { pay = { ...base, ...x }; await fails(confirm(sign(), NOW), status); }
     pay = base; order = { ...o, notes: { app: 'other', plan: 'year' } }; await fails(confirm(sign(), NOW), 404);
-    order = { ...o, notes: { app: 'aruvia', plan: 'constructor' } }; await fails(confirm(sign(), NOW), 404);
+    order = { ...o, notes: { app: 'sankora', plan: 'constructor' } }; await fails(confirm(sign(), NOW), 404);
   });
 });
 

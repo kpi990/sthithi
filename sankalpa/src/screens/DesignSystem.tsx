@@ -30,7 +30,7 @@ export function DesignSystem() {
       <View style={{ backgroundColor: c.saffron, paddingHorizontal: PAD, paddingTop: 72, paddingBottom: 92, flexDirection: 'row', alignItems: 'center', gap: 60, overflow: 'hidden' }}>
         <Kolam color="#FFFFFF14" rows={9} width={W} />
         <View style={{ flex: 1, gap: 14 }}>
-          <H style={{ color: c.white, fontSize: 54, lineHeight: 70 }}>Aruvia design system</H>
+          <H style={{ color: c.white, fontSize: 54, lineHeight: 70 }}>Sankora design system</H>
           <T style={{ color: c.white, fontSize: 20, lineHeight: 30, maxWidth: 640 }}>A temple at dawn, made modern: quiet space, one clear action per screen, and ornament only where it carries meaning.</T>
         </View>
         <View style={{ flexDirection: 'row', gap: 14 }}>{['ganesha', 'dhruva', 'lakshmi'].map((id) => <Niche key={id} id={id} color={PATHS.find((p) => p.id === id)!.field} size={130} rim={c.goldPale} />)}</View>

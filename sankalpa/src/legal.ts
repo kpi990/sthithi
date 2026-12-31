@@ -4,10 +4,18 @@ import type { Business } from './business';
 import type { PLANS } from './plans';
 
 export const BRAND = {
-  name: 'Aruvia',
-  tagline: 'Every day begins within.',
-  positioning: 'A daily practice for conscious living and personal evolution.',
-  meaning: 'The name joins Aruna, the dawn, and via, a path: a new dawn and a path towards transformation.',
+  name: 'Sankora',
+  tagline: 'Where Intention Meets Creation.',
+  line: 'Ancient wisdom. Modern consciousness.',
+  positioning: 'A modern manifestation and intentional-living platform inspired by Indian mythology, philosophy and timeless wisdom.',
+  philosophy: 'The name is inspired by sankalpa, the power of conscious intention. Sankora brings ancient Indian wisdom into modern life, helping people turn their aspirations into purposeful thoughts, daily practices and meaningful actions.',
+  // Each idea, and the part of the app where a person lives it.
+  ideas: [
+    { name: 'Intention', text: 'Know what you seek.', how: 'Put it into words as a vow.' },
+    { name: 'Belief', text: 'Build conviction within.', how: 'Return to a story and a mantra each day.' },
+    { name: 'Alignment', text: 'Bring your thoughts and actions together.', how: 'Take one small step every day.' },
+    { name: 'Creation', text: 'Work towards the reality you envision.', how: 'Look back each week and adjust.' },
+  ],
 };
 export type DocId = 'privacy' | 'terms' | 'refunds' | 'contact';
 export type Section = { h: string; p?: string[]; list?: string[]; links?: { label: string; url: string }[] };
@@ -18,14 +26,14 @@ export const UPDATED = '31 December 2026';
 
 /** `accounts` is true in builds where people can sign in, so the policy always describes the app they have. */
 export function legal(b: Business, plans: typeof PLANS, accounts: boolean): Record<DocId, Doc> {
-  const who = b.name || 'The owner of Aruvia', mail = b.email || 'the email address on the contact page', { month, year } = plans, known = Object.values(b).every(Boolean);
+  const who = b.name || 'The owner of Sankora', mail = b.email || 'the email address on the contact page', { month, year } = plans, known = Object.values(b).every(Boolean);
   const windows = [`${year.name} (${year.price}): within ${year.refundDays} days of paying.`, `${month.name} (${month.price}): within ${month.refundDays} days of paying.`];
   const ours = [{ label: 'Apple: request a refund', url: 'https://reportaproblem.apple.com' }, { label: 'Google Play: request a refund', url: 'https://support.google.com/googleplay/answer/15574897' }];
   return {
     privacy: {
       id: 'privacy', title: 'Privacy policy', sub: `Last updated ${UPDATED}`, sections: [
         { h: 'In short', p: [accounts ? 'Your vows, notes and reviews stay on your device unless you choose to make an account. If you do, we keep a private copy so that you can get them back. There is no advertising and no tracking. If you buy Plus, we handle only what is needed for the payment.' : 'Your vows, notes and reviews stay on your device. We never receive them. There are no accounts, no advertising and no tracking. If you buy Plus, we handle only what is needed for the payment.'] },
-        { h: 'Who is responsible', p: [`${who} runs Aruvia and decides how the information described here is used. You can write to ${mail}.`] },
+        { h: 'Who is responsible', p: [`${who} runs Sankora and decides how the information described here is used. You can write to ${mail}.`] },
         { h: 'What stays on your device', p: ['Your vows, notes, practice days, reviews, reminder time and Plus pass are saved in the app’s own storage or in your browser.', accounts ? 'If you do not sign in, we cannot read or recover them.' : 'We cannot read or recover them.', 'If you copy a backup, it contains your notes in readable text, so keep it somewhere private. If you back up your iPhone with Apple, that backup may include the app’s data.'] },
         ...(accounts ? [{ h: 'If you make an account', p: ['An account is optional. We keep your email address, the date you joined and a copy of your vows, notes, practice days and reviews. We use them only to sign you in, send you sign-in codes and show your vows on your devices. We do not read your notes unless you ask us to look into a problem or the law requires it.', 'Your notes can say a lot about your beliefs and feelings. Please leave out anything you would not want stored online.', 'The copy is stored by Supabase, a database service. Connections and stored data are encrypted, and each account can reach only its own vows. The people who run the database could technically read them.', 'You can delete your account and its online copy at any time on the account page. Backups held by the service are removed on its own schedule.'] }] : []),
         { h: 'If you buy Plus on the web', p: ['Razorpay takes the payment. You give your phone number, email and card, UPI or bank details to Razorpay. We never receive your card, UPI PIN or bank password.', 'Razorpay shows us a payment record with the payment ID, amount, date, status, payment method, and your email and phone number. We use it to open Plus, restore it, give refunds, answer you and keep the accounts the law requires.', 'The app sends your payment ID to our server when it opens, to check that Plus is still valid. When you restore Plus, it also sends the email or phone number you type, which we compare with the payment record and do not store.'] },
@@ -41,8 +49,8 @@ export function legal(b: Business, plans: typeof PLANS, accounts: boolean): Reco
     },
     terms: {
       id: 'terms', title: 'Terms of use', sub: `Last updated ${UPDATED}`, sections: [
-        { h: 'The agreement', p: [`These terms are between you and ${who}. By using Aruvia you agree to them. If you do not agree, please do not use the app.`] },
-        { h: 'What Aruvia is', p: ['Aruvia helps you make a vow, practise it daily and look back on it, using stories and mantras from Indian traditions.', 'It does not promise that a wish will come true. Paying does not change your chances. It is not medical, psychological, financial or legal advice. Please see a qualified person for those.', 'The stories are short retellings and traditions differ. If a teacher or elder has guided you, follow them.'] },
+        { h: 'The agreement', p: [`These terms are between you and ${who}. By using Sankora you agree to them. If you do not agree, please do not use the app.`] },
+        { h: 'What Sankora is', p: ['Sankora helps you make a vow, practise it daily and look back on it, using stories and mantras from Indian traditions.', 'It does not promise that a wish will come true. Paying does not change your chances. It is not medical, psychological, financial or legal advice. Please see a qualified person for those.', 'The stories are short retellings and traditions differ. If a teacher or elder has guided you, follow them.'] },
         { h: 'Who can use it', p: [`You must be 18 or over to ${accounts ? 'make an account or ' : ''}buy Plus. If you are under 18, use the free app only with the agreement of a parent or guardian.`] },
         { h: 'Plus and prices', list: [`On the web, Plus costs ${year.price} for ${year.days} days or ${month.price} for ${month.days} days. You pay once. It does not renew by itself.`, 'On Android and iPhone, Plus is a subscription. The store shows its price before you confirm. It renews automatically until you cancel it in your App Store or Google Play settings, at least 24 hours before the current period ends.', 'Plus opens as soon as the payment is confirmed. Nothing is shipped.', 'A purchase on the web opens Plus on the web only, and a store purchase opens it only in that store’s app.', 'When Plus ends, vows you have already made stay with you and you can finish them.'] },
         { h: 'Refunds', p: ['The refund policy is part of these terms.'] },
@@ -68,7 +76,8 @@ export function legal(b: Business, plans: typeof PLANS, accounts: boolean): Reco
     },
     contact: {
       id: 'contact', title: 'About and contact', sub: 'Who we are and how to reach us', sections: [
-        { h: 'About Aruvia', p: [`${BRAND.tagline} ${BRAND.positioning}`, BRAND.meaning, 'You make a vow, called a sankalpa, and keep it for 11, 21 or 41 days with a story and a mantra from Indian traditions. Aruvia works on Android, iPhone and the web.'] },
+        { h: 'About Sankora', p: [`${BRAND.tagline} ${BRAND.line}`, BRAND.positioning, BRAND.philosophy, 'You make a vow, called a sankalpa, and keep it for 11, 21 or 41 days with a story and a mantra from Indian traditions. Sankora works on Android, iPhone and the web.'] },
+        { h: 'What we believe', list: BRAND.ideas.map((x) => `${x.name}: ${x.text} ${x.how}`) },
         { h: 'Contact us', p: known ? [b.name, b.address, `Email: ${b.email}`, `Phone: ${b.phone}`] : ['Our contact details will be published here before Plus goes on sale.'], links: known ? [{ label: 'Write to us', url: `mailto:${b.email}` }, { label: 'Call us', url: `tel:${b.phone.replace(/[^+\d]/g, '')}` }] : undefined },
         { h: 'Complaints', p: [...(known ? [`Grievance officer: ${b.officer}. Use the email or phone number above.`] : []), 'We confirm that we have received a complaint within 48 hours and give it a number you can follow. We resolve it within one month.'] },
         { h: 'Prices', list: [`Free: three paths, one vow of 11 days at a time.`, `Plus on the web: ${year.price} for one year or ${month.price} for one month. You pay once.`, 'Plus on Android and iPhone: a yearly or monthly subscription at the price shown in the store.'] },

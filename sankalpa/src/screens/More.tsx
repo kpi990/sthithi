@@ -79,6 +79,7 @@ export function Plus({ go }: { go: Go }) {
           {PATHS.filter((p) => !p.free).map((p) => <Niche key={p.id} id={p.id} color={p.field} size={60} rim={c.goldPale} />)}
         </View>
         <H style={{ color: c.white, textAlign: 'center' }}>{plus ? 'Plus is open' : 'Go deeper with Plus'}</H>
+        {plus ? null : <T style={{ color: c.white, textAlign: 'center' }}>More paths for your intention, and more time to bring it into being.</T>}
       </Band>
       <Band style={{ paddingTop: 12 }}>
         {plus ? <>
@@ -127,7 +128,7 @@ export function Settings({ go }: { go: Go }) {
     try {
       const ok = await setReminder(t);
       set((x) => ({ ...x, reminder: ok ? t : null }));
-      setMsg(ok ? '' : 'Notifications are turned off for Aruvia. You can allow them in your phone’s settings.');
+      setMsg(ok ? '' : 'Notifications are turned off for Sankora. You can allow them in your phone’s settings.');
     } catch { setMsg('The reminder could not be set. Please try again.'); }
   };
   return (
@@ -159,7 +160,7 @@ export function Settings({ go }: { go: Go }) {
         <Field label="Paste your backup" hint={s.vows.length ? 'This replaces the vows on this device.' : undefined} value={paste} onChangeText={setPaste} maxLength={2_000_000} />
         <Button disabled={!paste.trim()} label={s.vows.length ? 'Replace my vows' : 'Restore'} onPress={() => {
           const v = readBackup(paste);
-          if (!v) return setMsg('That does not look like a complete Aruvia backup. Nothing was changed.');
+          if (!v) return setMsg('That does not look like a complete Sankora backup. Nothing was changed.');
           set((x) => ({ ...x, vows: v, activeId: v.find((q) => q.status === 'active')?.id ?? null, draft: null }));
           setPaste(''); setOpen(''); setMsg('Your vows are restored.');
         }} />

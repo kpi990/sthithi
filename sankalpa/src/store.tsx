@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { AppState, Platform } from 'react-native';
 import { EMPTY, State, Vow, localDate, readState } from './logic';
 
-const KEY = 'aruvia.v1';
+const KEY = 'sankora.v1';
 type Ctx = { s: State; set: (f: (s: State) => State) => void; today: string; vow: Vow | null; saveFailed: boolean };
 const C = createContext<Ctx | null>(null);
 export const useStore = () => useContext(C)!;

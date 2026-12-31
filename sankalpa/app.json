@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "Aruvia",
-    "slug": "aruvia",
+    "name": "Sankora",
+    "slug": "sankora",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.aruvia.daily",
+      "bundleIdentifier": "com.getsankora.app",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "app.aruvia.daily",
+      "package": "com.getsankora.app",
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#B34700",
@@ -30,12 +30,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Aruvia",
-      "shortName": "Aruvia",
+      "name": "Sankora",
+      "shortName": "Sankora",
       "themeColor": "#B34700",
       "backgroundColor": "#FFF7F0",
       "lang": "en",
-      "description": "Every day begins within. A daily practice for conscious living and personal evolution."
+      "description": "Where Intention Meets Creation. A modern manifestation and intentional-living platform inspired by Indian mythology, philosophy and timeless wisdom."
     },
     "plugins": [
       "expo-font",

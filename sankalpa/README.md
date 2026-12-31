@@ -1,8 +1,8 @@
-# Aruvia
+# Sankora
 
-Every day begins within. A daily practice for conscious living and personal evolution.
+Where Intention Meets Creation. A modern manifestation and intentional-living platform inspired by Indian mythology, philosophy and timeless wisdom.
 
-One React Native (Expo) app for Android, iOS and the web. A person makes a vow, practises it daily for 11, 21 or 41 days, and looks back each week. That vow is called a sankalpa, and the folder keeps that name. The prices and the bundle ID `app.aruvia.daily` are provisional.
+One React Native (Expo) app for Android, iOS and the web. A person makes a vow, practises it daily for 11, 21 or 41 days, and looks back each week. That vow is called a sankalpa, and the folder keeps that name. The prices and the bundle ID `com.getsankora.app` are provisional.
 
 ## Run and test
 
