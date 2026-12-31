@@ -87,7 +87,7 @@ function Shell() {
     technique: route.to === 'technique' ? <TechniquePage go={go} id={route.arg!} /> : null, run: route.to === 'run' ? <Player key={route.arg} go={go} id={route.arg!} /> : null, plus: <Plus go={go} />, options: <Settings go={go} />,
     account: <AccountPage go={go} />, privacy: <Legal id="privacy" go={go} />, terms: <Legal id="terms" go={go} />, refunds: <Legal id="refunds" go={go} />, contact: <Legal id="contact" go={go} />,
   }[route.to];
-  const top = dark ? c.night : route.to === 'plus' || (route.to === 'today' && !fresh) ? c.saffron : route.to === 'today' ? c.ground : route.to === 'technique' ? PATHS.find((p) => p.id === CATEGORIES.find((k) => k.id === techniqueOf(route.arg)!.category)!.emblem)!.field : route.to === 'path' ? PATHS.find((p) => p.id === route.arg)!.field : c.pale;
+  const top = dark ? c.night : route.to === 'plus' || (route.to === 'today' && !fresh) ? c.saffron : route.to === 'today' ? c.ground : route.to === 'technique' ? CATEGORIES.find((k) => k.id === techniqueOf(route.arg)!.category)!.field : route.to === 'path' ? PATHS.find((p) => p.id === route.arg)!.field : c.pale;
 
   return (
     <View style={{ flex: 1, backgroundColor: top }}>

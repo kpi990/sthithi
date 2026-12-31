@@ -7,7 +7,7 @@ import { BRAND } from '../legal';
 import { MAX_ACTIVE, addMonths, dayNumber, hasPlus, journal, kept, logDay, patchEntry, pickFor, reviewDue } from '../logic';
 import { useStore } from '../store';
 import { Band, Button, Card, H, H2, Small, T, c, f, st } from '../ui';
-import { TechniqueRow } from './Manifest';
+import { TechniqueRow, UnderWay } from './Manifest';
 import { longDate } from './Player';
 import type { Go } from '../../App';
 
@@ -88,6 +88,7 @@ export function Today({ go }: { go: Go }) {
   const rest = <>
     {letter ? <Card><H2>A letter from you</H2><T>You wrote it on {longDate(letter.date)}. Today it can be opened.</T><Button label="Open my Journal" onPress={() => go('journal')} /></Card> : null}
     <Ritual go={go} />
+    <UnderWay go={go} />
     <Card style={{ gap: 6 }}><H2>One more, if you have time</H2><TechniqueRow plain t={pick} go={go} /></Card>
   </>;
   if (!live) return (

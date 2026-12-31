@@ -1,5 +1,5 @@
 import { PATHS } from './content';
-import { AFFIRMATIONS, FOCUS, FocusId, MAX_FOCUS, TECHNIQUES, Technique, asksOf, runOf } from './techniques';
+import { AFFIRMATIONS, FOCUS, FocusId, MAX_FOCUS, TECHNIQUES, Technique, asksOf, runOf, stepsOf } from './techniques';
 
 export type Direction = 'closer' | 'same' | 'further';
 export type Day = { practiced?: boolean; acted?: boolean; note?: string };
@@ -14,10 +14,10 @@ export type Vow = {
 export type Pass = { exp: number; ref: string; source: 'web' | 'store' | 'preview'; token?: string };
 export type Draft = { vowId: string; date: string; step: number; beads: number };
 /** One finished practice in the journal. A deleted entry keeps its id and nothing else, so another device cannot bring it back. */
-export type Entry = { id: string; run: string; date: string; at: number; words: Record<string, string>; /** The path a wisdom note belongs to. */ path?: string; /** The step for the day was done. */ did?: boolean; /** A letter stays closed until this day. */ open?: string; gone?: boolean };
+export type Entry = { id: string; run: string; date: string; at: number; words: Record<string, string>; /** The path a wisdom note belongs to. */ path?: string; /** The step for the day was done. */ did?: boolean; /** A letter stays closed until this day. */ open?: string; /** The day of a programme. */ day?: number; gone?: boolean };
 /** A practice that was started and not finished. */
-export type Work = { run: string; date: string; step: number; words: Record<string, string>; open?: string };
-export type State = { v: 1; entries: Entry[]; focus: FocusId[]; work: Work[]; vows: Vow[]; activeId: string | null; pass: Pass | null; draft: Draft | null; reminder: string | null; /** The account these vows belong to, once signed in. */ owner?: string };
+export type Work = { run: string; date: string; step: number; words: Record<string, string>; open?: string; day?: number };
+export type State = { v: 1; entries: Entry[]; focus: FocusId[]; work: Work[]; /** Off when the person has muted the practices. */ quiet?: boolean; vows: Vow[]; activeId: string | null; pass: Pass | null; draft: Draft | null; reminder: string | null; /** The account these vows belong to, once signed in. */ owner?: string };
 export const EMPTY: State = { v: 1, entries: [], focus: [], work: [], vows: [], activeId: null, pass: null, draft: null, reminder: null };
 
 export const LENGTHS = [11, 21, 41];
@@ -83,8 +83,9 @@ export const isVow = (v: any): v is Vow => !!(
 const words = (w: any): w is Record<string, string> => !!w && typeof w === 'object' && !Array.isArray(w) && Object.values(w).every(str);
 const day = (x: unknown) => str(x) && /^\d{4}-\d\d-\d\d$/.test(x as string);
 /** `run` may be a technique this version does not know, written by a newer one. It is kept, not dropped. */
-export const isEntry = (e: any): e is Entry => !!(e && str(e.id) && e.id && str(e.run) && day(e.date) && Number.isFinite(e.at) && words(e.words) && (e.path === undefined || str(e.path)) && (e.open === undefined || day(e.open)) && [undefined, true, false].includes(e.did) && [undefined, true, false].includes(e.gone));
-const isWork = (w: any): w is Work => !!(w && runOf(w.run) && day(w.date) && Number.isInteger(w.step) && w.step >= 0 && w.step < runOf(w.run)!.steps.length && words(w.words) && (w.open === undefined || day(w.open)));
+export const isEntry = (e: any): e is Entry => !!(e && str(e.id) && e.id && str(e.run) && day(e.date) && Number.isFinite(e.at) && words(e.words) && (e.path === undefined || str(e.path)) && (e.open === undefined || day(e.open)) && [undefined, true, false].includes(e.did) && [undefined, true, false].includes(e.gone) && nth(e.day));
+const nth = (x: unknown) => x === undefined || (Number.isInteger(x) && (x as number) > 0 && (x as number) < 1000);
+const isWork = (w: any): w is Work => !!(w && runOf(w.run) && day(w.date) && Number.isInteger(w.step) && w.step >= 0 && nth(w.day) && w.step < stepsOf(runOf(w.run)!, w.day).length && words(w.words) && (w.open === undefined || day(w.open)));
 const unique = (v: { id: string }[]) => new Set(v.map((x) => x.id)).size === v.length;
 
 /** Checks pasted backups before they replace anything. Passes are left out: they are restored by payment. */
@@ -112,6 +113,7 @@ export function readState(raw: string | null): { state: State; damaged: boolean 
         pass: p && Number.isFinite(p.exp) && str(p.ref) && ['web', 'store', 'preview'].includes(p.source) ? p : null,
         draft: f && str(f.vowId) && str(f.date) && Number.isInteger(f.step) && f.step >= 0 && f.step < 5 && Number.isInteger(f.beads) && f.beads >= 0 ? f : null,
         reminder: str(d.reminder) ? d.reminder : null,
+        ...(d.quiet === true ? { quiet: true } : {}),
         ...(str(d.owner) ? { owner: d.owner } : {}),
       },
     };
@@ -153,15 +155,15 @@ export const saveWork = (s: State, w: Work): State => ({ ...s, work: [...s.work.
 /** Daily practices start fresh each day. Longer ones, such as a letter, wait until they are finished. */
 export const workFor = (s: State, run: string, today: string) => s.work.find((w) => w.run === run && (w.date === today || (run !== 'morning' && run !== 'evening' && TECHNIQUES.find((t) => t.id === run)?.often !== 'Daily')));
 export const patchEntry = (s: State, id: string, x: Partial<Entry>): State => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { ...e, ...x, at: Date.now() } : e)) });
-export const deleteEntry = (s: State, id: string): State => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { id, run: e.run, date: e.date, at: Date.now(), words: {}, gone: true } : e)) });
+export const deleteEntry = (s: State, id: string): State => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { id, run: e.run, date: e.date, at: Date.now(), words: {}, ...(e.day ? { day: e.day } : {}), gone: true } : e)) });
 /** Newest first, without deleted ones. */
 export const journal = (s: State) => s.entries.filter((e) => !e.gone).sort((a, b) => (a.date === b.date ? b.at - a.at : a.date < b.date ? 1 : -1));
 export const sealed = (e: Entry, today: string) => !!e.open && e.open > today;
 export const addMonths = (date: string, n: number) => { const [y, m, d] = date.split('-').map(Number), last = new Date(y, m - 1 + n + 1, 0).getDate(); return localDate(new Date(y, m - 1 + n, Math.min(d, last))); };
 
 /** The person's own affirmations, newest first. */
-export const affirmations = (s: State): string[] => [...new Set(journal(s).flatMap((e) => { const r = runOf(e.run); return r ? asksOf(r).filter((a) => a.affirm).map((a) => e.words[a.id]?.trim()).filter(Boolean) : []; }))];
-const dayIndex = (date: string) => { const [y, m, d] = date.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
+export const affirmations = (s: State): string[] => [...new Set(journal(s).flatMap((e) => { const r = runOf(e.run); return r ? asksOf(r, e.day).filter((a) => a.affirm).map((a) => e.words[a.id]?.trim()).filter(Boolean) : []; }))];
+export const dayIndex = (date: string) => { const [y, m, d] = date.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
 /** Today's affirmations: their own first, then ours. The set moves on by one each day. */
 export function cardsFor(s: State, today: string, n: number): string[] {
   const turn = (x: string[]) => x.map((_, i) => x[(i + dayIndex(today)) % x.length]);
@@ -178,6 +180,22 @@ export function pickFor(s: State, today: string, now = Date.now()): Technique {
   const open = suggested(s).filter((t) => canRun(s, t.id, now)), list = open.length ? open : TECHNIQUES.filter((t) => t.free);
   return list[dayIndex(today) % list.length];
 }
+
+/** Where someone stands in a programme: the day that comes next, whether it can be done now, and what they wrote in this round so far. */
+export type Stand = { day: number; ready: boolean; under: boolean; words: Record<string, string> };
+export function standOf(s: State, id: string, today: string): Stand {
+  const plan = runOf(id)?.plan, fresh = { day: 1, ready: true, under: false, words: {} };
+  if (!plan) return fresh;
+  // Deleted pages still count as days done, so deleting one never moves the person back.
+  const all = s.entries.filter((e) => e.run === id && e.day).sort((a, b) => (a.date === b.date ? a.day! - b.day! || a.at - b.at : a.date < b.date ? -1 : 1));
+  const from = all.map((e) => e.day).lastIndexOf(1), round = from < 0 ? all : all.slice(from), last = round[round.length - 1];
+  if (!last) return fresh;
+  const parts = plan.unit === 'part', ready = parts || last.date !== today;
+  if (last.day! >= plan.days || (parts && last.date !== today)) return { ...fresh, ready };
+  return { day: last.day! + 1, ready, under: true, words: Object.assign({}, ...round.map((e) => e.words)) };
+}
+/** Programmes that were begun and are not finished, latest first. */
+export const underWay = (s: State, today: string) => TECHNIQUES.filter((t) => t.plan).map((t) => ({ t, at: standOf(s, t.id, today) })).filter((x) => x.at.under);
 
 /** Every day on which the person practised in any way. */
 export const activeDays = (s: State): string[] => [...new Set([...s.vows.flatMap((v) => Object.entries(v.log).filter(([, d]) => d.practiced || d.acted).map(([k]) => k)), ...journal(s).map((e) => e.date)])].sort();

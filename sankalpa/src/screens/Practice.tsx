@@ -1,7 +1,9 @@
 import * as Haptics from 'expo-haptics';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, View, useWindowDimensions } from 'react-native';
-import { Mala, Mandala, Niche, useStill } from '../art';
+import { Mala, Mandala, Niche, SoundButton, useStill } from '../art';
+import { Track, ring, useSound } from '../sound';
 import { pathOf } from '../content';
 import { affirmations, cardsFor, dayNumber, logDay, needsSupport } from '../logic';
 import { useStore } from '../store';
@@ -12,8 +14,13 @@ import type { Go } from '../../App';
 export const tap = (big = false) => { if (Platform.OS !== 'web') (big ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {}); };
 const D = (p: React.ComponentProps<typeof T>) => <T {...p} style={[{ color: c.white, textAlign: 'center' }, p.style]} />;
 
+/** Keeps the screen on during the parts where nobody touches it. */
+export function useAwake() {
+  useEffect(() => { activateKeepAwakeAsync('practice').catch(() => {}); return () => { Promise.resolve(deactivateKeepAwake('practice')).catch(() => {}); }; }, []);
+}
 export function Breath({ onDone, breaths = 6 }: { onDone: () => void; breaths?: number }) {
   const [n, setN] = useState(0); // half-breaths completed
+  useAwake();
   const still = useStill();
   const scale = useRef(new Animated.Value(0.6)).current;
   const total = breaths * 2;
@@ -39,6 +46,7 @@ export function Breath({ onDone, breaths = 6 }: { onDone: () => void; breaths?: 
   );
 }
 
+const TRACKS: [Track | null, number][] = [['aum', 0.8], ['music', 0.8], ['music', 0.6], ['drone', 0.7], ['music', 0.35], [null, 0]];
 export function Practice({ go }: { go: Go }) {
   const { s, set, today, vow } = useStore();
   const width = useWindowDimensions().width;
@@ -46,13 +54,14 @@ export function Practice({ go }: { go: Go }) {
   const saved = s.draft && vow && s.draft.vowId === vow.id && s.draft.date === date ? s.draft : null;
   const [step, setStep] = useState(saved?.step ?? 0), [beads, setBeads] = useState(saved?.beads ?? 0);
   const [note, setNote] = useState(vow?.log[date]?.note ?? ''), [help, setHelp] = useState(false);
-  const id = vow?.id;
+  const id = vow?.id, [track, volume] = TRACKS[step];
+  useSound(vow && !s.quiet ? track : null, volume);
   useEffect(() => { if (id && step < 5) set((x) => ({ ...x, draft: { vowId: id, date, step, beads } })); }, [id, step, beads, date, set]);
   if (!vow) return null;
   const p = pathOf(vow.pathId), day = dayNumber(vow, date), next = () => setStep((x) => x + 1);
   const full = beads >= vow.rounds;
   const count = () => { if (full) return; tap(beads + 1 === vow.rounds); setBeads((b) => Math.min(vow.rounds, b + 1)); };
-  const finish = () => { set((x) => ({ ...logDay(x, vow.id, date, { practiced: true, note: note.trim() || undefined }), draft: null })); setStep(5); };
+  const finish = () => { set((x) => ({ ...logDay(x, vow.id, date, { practiced: true, note: note.trim() || undefined }), draft: null })); if (!s.quiet) ring(); setStep(5); };
 
   return (
     <View style={{ flexGrow: 1, backgroundColor: c.night }}>
@@ -61,6 +70,7 @@ export function Practice({ go }: { go: Go }) {
           <View style={[st.row, { justifyContent: 'space-between' }]}>
             <Button on="dark" kind="plain" style={{ paddingHorizontal: 0 }} label={step ? 'Back' : 'Close'} onPress={() => (step ? setStep(step - 1) : go('today'))} />
             <View accessible accessibilityLabel={`Part ${step + 1} of 5`} style={{ flexDirection: 'row', gap: 6 }}>{[0, 1, 2, 3, 4].map((i) => <View key={i} style={{ width: 22, height: 5, borderRadius: 3, backgroundColor: i <= step ? c.gold : 'rgba(255,255,255,.25)' }} />)}</View>
+            <SoundButton on={!s.quiet} onPress={() => set((x) => ({ ...x, quiet: !x.quiet }))} />
           </View>) : null}
 
         {step === 0 && <Breath onDone={next} />}

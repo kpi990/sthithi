@@ -15,9 +15,11 @@ npm test
 
 ## Practices
 
-- `src/techniques.ts` holds the practice library as plain data: 20 techniques (the first phase of a plan of 80), the morning and evening rituals, and the ten focus areas. `src/screens/Player.tsx` plays any of them. To add one, add an entry; `tests/techniques.test.ts` checks it.
+- `src/techniques.ts` and `src/library.ts` hold the practice library as plain data: all 80 techniques, 20 of them free, the morning and evening rituals, and the ten focus areas. `src/screens/Player.tsx` plays any of them. To add one, add an entry; `tests/techniques.test.ts` checks it.
 - The library ships inside the app today. Because it is plain data, it can later be served from a content database, so that new techniques arrive without an app release. Sequence: add storage, check each entry on arrival, and keep the built-in copy for offline use.
-- `audio` is empty for every technique. There is no narration yet.
+- A technique with a `plan` runs over days (7, 21, 30 or 90) or over parts of one day (369). `standOf` in `src/logic.ts` works out what comes next from the journal, so a missed day never resets it.
+- There is no narration yet; `audio` is empty for every technique.
+- `src/sound.ts` plays the Aum chant, tanpura, flute music and bell in `assets/sound/`. `python3 scripts/sound.py assets/sound` makes them (needs numpy and ffmpeg). They are synthesised, so they need no licence. A recorded chant can replace a file under the same name.
 
 ## Where data lives
 
@@ -55,4 +57,4 @@ Accounts stay hidden until `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_
 - Run the app on real Android and iOS devices.
 - Add a rate limit on `/api/*` in the hosting firewall.
 - Set the business details above, and have a lawyer review the policies in `src/legal.ts`. `npm run build` publishes them at `/privacy`, `/terms`, `/refunds` and `/contact`. Give those links to Razorpay, Apple and Google, and put the terms and privacy links in the App Store description.
-- Have someone knowledgeable in the tradition review the mantras, stories and readings in `src/content.ts` and the practices in `src/techniques.ts`.
+- Have someone knowledgeable in the tradition review the mantras, stories and readings in `src/content.ts` and the practices and passages in `src/techniques.ts` and `src/library.ts`.

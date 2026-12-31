@@ -7,6 +7,7 @@ import { Offer, buy, channel, loadOffers, restore, terms } from '../billing';
 import { BUSINESS, complete } from '../business';
 import { PATHS, WISDOM, pathOf } from '../content';
 import { EMPTY, addEntry, hasPlus, needsSupport, readBackup, writeBackup } from '../logic';
+import { useSound } from '../sound';
 import { techniqueOf } from '../techniques';
 import type { PlanId } from '../plans';
 import { calendarLink, kind, setReminder } from '../reminder';
@@ -31,7 +32,8 @@ export function Paths({ go }: { go: Go }) {
 export function PathPage({ go, id }: { go: Go; id: string }) {
   const { s, set, today } = useStore();
   const p = pathOf(id), locked = !p.free && !hasPlus(s), w = WISDOM[id];
-  const [note, setNote] = useState(''), [saved, setSaved] = useState(false);
+  const [note, setNote] = useState(''), [saved, setSaved] = useState(false), [music, setMusic] = useState(false);
+  useSound(music ? 'music' : null, 0.8);
   const lines = locked ? p.story.parts.slice(0, 1) : p.story.parts;
   return (
     <View style={{ flexGrow: 1, backgroundColor: c.ground }}>
@@ -45,6 +47,7 @@ export function PathPage({ go, id }: { go: Go; id: string }) {
       </Band>
       <Band>
         <H2>{p.story.title}</H2>
+        <Button kind="light" label={music ? 'Stop the music' : 'Read with music'} onPress={() => setMusic(!music)} />
         {lines.map((x) => <T key={x} style={{ fontSize: 18, lineHeight: 27 }}>{x}</T>)}
         {locked ? null : <>
           <Small>{p.story.source}</Small>
@@ -97,16 +100,16 @@ export function Plus({ go }: { go: Go }) {
       </Band>
       <Band style={{ paddingTop: 12 }}>
         {plus ? <>
-          <T>All practices, all eight paths and longer vows are yours until {new Date(s.pass!.exp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}.</T>
+          <T>All techniques, all eight paths and longer vows are yours until {new Date(s.pass!.exp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}.</T>
           {s.pass!.source === 'web' ? <T>Your payment ID is {s.pass!.ref}. Keep it to restore Plus on another browser.</T> : null}
           <Button label="Make a sankalpa" onPress={() => go('create')} />
           <LegalLinks go={go} ids={['refunds', 'contact']} />
         </> : <>
           <View style={{ gap: 8 }}>
-            {['All 20 practices, adding letters, scripts, future self and more', 'All eight paths, adding prosperity, learning, love, peace and inner strength', 'Vows of 21 and 41 days', 'Up to three vows at a time', 'Every note you have written, not only the last seven'].map((x) => (
+            {['All 80 techniques, adding challenges of 7 to 90 days, letters, scripts and more', 'All eight paths, adding prosperity, learning, love, peace and inner strength', 'Vows of 21 and 41 days', 'Up to three vows at a time', 'Every note you have written, not only the last seven'].map((x) => (
               <View key={x} style={[st.row, { alignItems: 'flex-start' }]}><View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c.gold, marginTop: 7 }} /><T style={{ flex: 1 }}>{x}</T></View>))}
           </View>
-          {!onSale ? <T>Plus is not on sale yet. Eight practices and three paths are free.</T> : offers === null ? <ActivityIndicator color={c.ink} /> : offers.length === 0 ? <T>Plans could not be loaded. Please try again later.</T> : <>
+          {!onSale ? <T>Plus is not on sale yet. Twenty techniques and three paths are free.</T> : offers === null ? <ActivityIndicator color={c.ink} /> : offers.length === 0 ? <T>Plans could not be loaded. Please try again later.</T> : <>
             <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
               {offers.map((o) => {
                 const sel = o.id === pick;
@@ -118,7 +121,7 @@ export function Plus({ go }: { go: Go }) {
             </View>
             <Button disabled={busy || !offers.some((o) => o.id === pick)} label={busy ? 'One moment…' : channel === 'preview' ? 'Open Plus in this preview' : 'Get Plus'} onPress={() => run(() => buy(pick))} />
           </>}
-          <T style={{ fontSize: 15.5, lineHeight: 22 }}>{terms} The free practices and paths stay free. Paying more does not make a wish more likely to come true.</T>
+          <T style={{ fontSize: 15.5, lineHeight: 22 }}>{terms} The free techniques and paths stay free. Paying more does not make a wish more likely to come true.</T>
           <View><T style={{ fontSize: 15.5, lineHeight: 22 }}>By getting Plus you confirm that you are 18 or over and agree to the terms of use and refund policy.</T>
           <LegalLinks go={go} ids={['terms', 'privacy', 'refunds']} /></View>
           {msg ? <T accessibilityLiveRegion="assertive" style={{ backgroundColor: c.white, borderRadius: 14, padding: 14, overflow: 'hidden' }}>{msg}</T> : null}
@@ -161,6 +164,11 @@ export function Settings({ go }: { go: Go }) {
       <Choice label="Reminder time" value={s.reminder} onChange={remind} options={TIMES} />
       {s.reminder && kind === 'calendar' ? <Button kind="light" label="Add to Google Calendar" onPress={() => Linking.openURL(calendarLink(s.reminder!)).catch(() => setMsg('The calendar could not be opened.'))} /> : null}
       {s.reminder ? <Button kind="plain" label="Turn off" onPress={() => remind(null)} /> : null}
+      </Card>
+      <Card>
+      <H2>Sound in practices</H2>
+      <T>A soft Aum chant, tanpura and flute play while you practise.</T>
+      <Choice label="Sound in practices" value={!s.quiet} onChange={(v) => set((x) => ({ ...x, quiet: !v }))} options={[{ v: true, t: 'On' }, { v: false, t: 'Off' }]} />
       </Card>
       <Card>
       <H2>Plus</H2>

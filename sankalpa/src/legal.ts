@@ -80,7 +80,7 @@ export function legal(b: Business, plans: typeof PLANS, accounts: boolean): Reco
         { h: 'What we believe', list: BRAND.ideas.map((x) => `${x.name}: ${x.text} ${x.how}`) },
         { h: 'Contact us', p: known ? [b.name, b.address, `Email: ${b.email}`, `Phone: ${b.phone}`] : ['Our contact details will be published here before Plus goes on sale.'], links: known ? [{ label: 'Write to us', url: `mailto:${b.email}` }, { label: 'Call us', url: `tel:${b.phone.replace(/[^+\d]/g, '')}` }] : undefined },
         { h: 'Complaints', p: [...(known ? [`Grievance officer: ${b.officer}. Use the email or phone number above.`] : []), 'We confirm that we have received a complaint within 48 hours and give it a number you can follow. We resolve it within one month.'] },
-        { h: 'Prices', list: ['Free: eight guided practices, the daily ritual, your journal, three paths and one vow of 11 days at a time.', `Plus on the web: ${year.price} for one year or ${month.price} for one month. You pay once.`, 'Plus on Android and iPhone: a yearly or monthly subscription at the price shown in the store.'] },
+        { h: 'Prices', list: ['Free: twenty guided techniques, the daily ritual, your journal, three paths and one vow of 11 days at a time.', `Plus on the web: ${year.price} for one year or ${month.price} for one month. You pay once.`, 'Plus on Android and iPhone: a yearly or monthly subscription at the price shown in the store.'] },
         { h: 'If you are in distress', p: ['We are not a crisis service. In India you can call Tele MANAS free on 14416, at any time. In an emergency, call 112.'], links: [{ label: 'Call 14416', url: 'tel:14416' }] },
       ],
     },

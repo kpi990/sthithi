@@ -1,44 +1,60 @@
+import { MORE } from './library';
 // The technique library. This is plain data (it survives JSON), and one screen plays all of it.
 // To add a technique, add an entry here. tests/techniques.test.ts checks that it is complete.
-export type CategoryId = 'intention' | 'picture' | 'affirm' | 'write' | 'thanks';
+export type CategoryId = 'intention' | 'picture' | 'affirm' | 'write' | 'spirit' | 'modern' | 'abundance' | 'love' | 'release' | 'programme';
 export type FocusId = 'career' | 'money' | 'love' | 'health' | 'confidence' | 'peace' | 'family' | 'spirit' | 'growth' | 'begin';
 export type Ask = { id: string; label: string; hint?: string; eg?: string; optional?: boolean; /** Kept in the person's own set of affirmations. */ affirm?: boolean; /** Starts from the vow under way. */ vow?: boolean };
 export type Step =
   | { k: 'breath'; n: number }
   | { k: 'read'; h: string; text: string[] }
-  | { k: 'write'; h: string; text?: string; ask: Ask[]; long?: boolean }
+  /** `show` repeats what the person wrote earlier, today or on an earlier day of the same programme. */
+  | { k: 'write'; h: string; text?: string; ask: Ask[]; long?: boolean; show?: string[] }
   | { k: 'choose'; id: string; h: string; text?: string; options: string[] }
   | { k: 'picture'; h: string; lines: string[]; secs: number }
   | { k: 'say'; h: string; from: string[]; times: number }
   | { k: 'cards'; h: string; text: string; n: number }
   | { k: 'act'; h: string; label: string; hint?: string; eg: string }
-  | { k: 'open'; h: string; text: string };
+  | { k: 'open'; h: string; text: string }
+  /** A quiet timer. */
+  | { k: 'sit'; h: string; text: string; minutes: number[]; sound: 'aum' | 'drone' | 'quiet' }
+  /** Writing the same line several times. */
+  | { k: 'lines'; h: string; from: string; times: number }
+  | { k: 'japa'; h: string }
+  | { k: 'passage'; h: string };
+export type Day = { h: string; steps: Step[] };
+/** A programme over several days, or in several parts of one day. A missed day never resets it. */
+export type Plan = { unit: 'day' | 'part'; days: number; start: Day; each: Day[]; weekly?: Day; month?: Day; end: Day };
 export type Technique = {
   id: string; /** The number in the full plan of 80. */ no: number; name: string; category: CategoryId; about: string;
   /** Where it comes from, told honestly: tradition, research or a modern habit. */ basis: string; sources?: { label: string; url: string }[];
   level: 'Beginner' | 'Intermediate' | 'Advanced'; minutes: number; often: 'Daily' | 'Weekly' | 'Once' | 'Any time';
-  steps: Step[]; audio: string | null; goals: FocusId[]; free: boolean; done: string; care?: string;
+  /** Empty when there is a plan. */ steps: Step[]; plan?: Plan; audio: string | null; goals: FocusId[]; free: boolean; done: string; care?: string;
 };
 
-export const CATEGORIES: { id: CategoryId; name: string; for: string; emblem: string }[] = [
-  { id: 'intention', name: 'Set an intention', for: 'Find out what you want, and why', emblem: 'ganesha' },
-  { id: 'picture', name: 'Picture it', for: 'Rehearse the outcome and the work', emblem: 'dhruva' },
-  { id: 'affirm', name: 'Affirm it', for: 'Words you can honestly stand behind', emblem: 'hanuman' },
-  { id: 'write', name: 'Write it down', for: 'Letters, scripts and evenings', emblem: 'saraswati' },
-  { id: 'thanks', name: 'Give thanks', for: 'Notice who and what helped you', emblem: 'lakshmi' },
+export const CATEGORIES: { id: CategoryId; name: string; for: string; emblem: string; field: string }[] = [
+  { id: 'intention', name: 'Set an intention', for: 'Find out what you want, and why', emblem: 'ganesha', field: '#96590F' },
+  { id: 'picture', name: 'Visualise', for: 'Rehearse the outcome and the work', emblem: 'dhruva', field: '#3F63A6' },
+  { id: 'write', name: 'Script and journal', for: 'Letters, scripts and evenings', emblem: 'saraswati', field: '#0A746F' },
+  { id: 'affirm', name: 'Affirm', for: 'Words you can honestly stand behind', emblem: 'hanuman', field: '#9C4741' },
+  { id: 'spirit', name: 'Indian spiritual practices', for: 'Meditation, mantra, breath and service', emblem: 'lamp', field: '#A5341F' },
+  { id: 'modern', name: 'Manifestation methods', for: 'WOOP, 5×5, 1-3-5 and other well-known methods', emblem: 'steps', field: '#8A4B12' },
+  { id: 'abundance', name: 'Abundance and prosperity', for: 'Money, work and opportunity', emblem: 'lakshmi', field: '#B03052' },
+  { id: 'love', name: 'Love and well-being', for: 'Relationships, kindness and feelings', emblem: 'parvati', field: '#3F7048' },
+  { id: 'release', name: 'Release and let go', for: 'What is not yours to carry', emblem: 'leaf', field: '#C04A12' },
+  { id: 'programme', name: 'Challenges and journeys', for: 'Seven to ninety days, a little each day', emblem: 'durga', field: '#7A3A12' },
 ];
 /** Each focus suggests a path and a few techniques, best first. The first one is always free. */
 export const FOCUS: { id: FocusId; name: string; path: string; picks: string[] }[] = [
-  { id: 'career', name: 'Career and success', path: 'dhruva', picks: ['process', 'futureself', 'scripting', 'three'] },
-  { id: 'money', name: 'Financial growth', path: 'lakshmi', picks: ['why', 'outcome', 'evidence', 'process'] },
-  { id: 'love', name: 'Love and relationships', path: 'parvati', picks: ['people', 'letterthanks', 'why', 'identity'] },
-  { id: 'health', name: 'Health and well-being', path: 'dhruva', picks: ['process', 'evidence', 'identity', 'oneday'] },
-  { id: 'confidence', name: 'Confidence', path: 'hanuman', picks: ['replay', 'identity', 'mornings', 'compose'] },
-  { id: 'peace', name: 'Peace and balance', path: 'shiva', picks: ['night', 'people', 'nights', 'reset'] },
-  { id: 'family', name: 'Family', path: 'parvati', picks: ['people', 'letterthanks', 'three', 'oneday'] },
-  { id: 'spirit', name: 'Spiritual growth', path: 'dhruva', picks: ['sankalpa', 'night', 'letterthanks', 'why'] },
-  { id: 'growth', name: 'Personal development', path: 'saraswati', picks: ['why', 'best', 'identity', 'letter'] },
-  { id: 'begin', name: 'New beginnings', path: 'ganesha', picks: ['sankalpa', 'reset', 'futureself', 'letter'] },
+  { id: 'career', name: 'Career and success', path: 'dhruva', picks: ['process', 'woop', 'careerplan', 'futureself'] },
+  { id: 'money', name: 'Financial growth', path: 'lakshmi', picks: ['plenty', 'vision', 'mindset', 'chances'] },
+  { id: 'love', name: 'Love and relationships', path: 'parvati', picks: ['people', 'relvision', 'selflove', 'letterthanks'] },
+  { id: 'health', name: 'Health and well-being', path: 'dhruva', picks: ['process', 'twentyone', 'detox', 'woop'] },
+  { id: 'confidence', name: 'Confidence', path: 'hanuman', picks: ['replay', 'mirror', 'identity', 'belief'] },
+  { id: 'peace', name: 'Peace and balance', path: 'shiva', picks: ['letgo', 'dhyana', 'accept', 'surrender'] },
+  { id: 'family', name: 'Family', path: 'parvati', picks: ['people', 'seventhanks', 'sandhya', 'three'] },
+  { id: 'spirit', name: 'Spiritual growth', path: 'dhruva', picks: ['dhyana', 'japa', 'svadhyaya', 'seva'] },
+  { id: 'growth', name: 'Personal development', path: 'saraswati', picks: ['why', 'shift', 'best', 'twentyonebecoming'] },
+  { id: 'begin', name: 'New beginnings', path: 'ganesha', picks: ['sankalpa', 'sevenreset', 'paths', 'tenminutes'] },
 ];
 export const MAX_FOCUS = 3;
 
@@ -49,7 +65,7 @@ const vowRoot = 'Inspired by sankalpa, the resolve spoken before an undertaking 
 const affirmNote = { label: 'Study: positive self-statements', url: 'https://pubmed.ncbi.nlm.nih.gov/19493324/' };
 const affirmBasis = 'A modern habit. In one study, grand statements such as “I am a lovable person” made people with low self-esteem feel worse, so this practice uses statements that are already true or that describe what you do.';
 
-export const TECHNIQUES: Technique[] = [
+const FIRST: Technique[] = [
   {
     id: 'sankalpa', no: 1, name: 'Sankalpa Practice', category: 'intention', about: 'Find one honest intention and give it its first step.', basis: vowRoot,
     level: 'Beginner', minutes: 7, often: 'Any time', audio: null, goals: ['spirit', 'begin', 'growth'], free: true, done: 'You have an intention in words, a reason and one step for today.',
@@ -142,7 +158,7 @@ export const TECHNIQUES: Technique[] = [
     steps: [breath(3), { k: 'write', h: 'Look back gently', ask: [{ id: 'well', label: 'What went well today?', eg: 'I finished what I started' }, { id: 'learn', label: 'What did I learn?', eg: 'I work better before lunch' }, { id: 'next', label: 'What will I do differently tomorrow?', eg: 'Start with the hard thing' }] }],
   },
   {
-    id: 'letterthanks', no: 21, name: 'The Gratitude Letter', category: 'thanks', about: 'Write to someone who made a difference. You decide whether to send it.', basis: 'Letters of thanks are one of the best-known gratitude exercises. Results differ between people, and any lift tends to fade, so return to it now and then.',
+    id: 'letterthanks', no: 21, name: 'The Gratitude Letter', category: 'write', about: 'Write to someone who made a difference. You decide whether to send it.', basis: 'Letters of thanks are one of the best-known gratitude exercises. Results differ between people, and any lift tends to fade, so return to it now and then.',
     level: 'Beginner', minutes: 12, often: 'Any time', audio: null, goals: ['love', 'family', 'spirit'], free: false, done: 'You have put your thanks into words.',
     steps: [breath(3), { k: 'write', h: 'Who comes to mind?', ask: [{ id: 'who', label: 'A person, a chance or an experience I am thankful for', eg: 'My teacher, Mrs Nair' }] },
       { k: 'write', h: 'Say it plainly', long: true, text: 'What did they do? What did it change? What do you still carry from it?', ask: [{ id: 'letter', label: 'My letter', eg: 'You may not remember this, but one afternoon…' }] },
@@ -179,26 +195,48 @@ export const TECHNIQUES: Technique[] = [
       { k: 'say', h: 'Say all three slowly', from: ['a1', 'a2', 'a3'], times: 1 }],
   },
   {
-    id: 'people', no: 64, name: 'Gratitude for People', category: 'thanks', about: 'Name what you appreciate about the people in your life.', basis: 'A modern gratitude exercise. It trains your attention. Nobody needs to feel thankful for being treated badly.',
+    id: 'people', no: 64, name: 'Gratitude for People', category: 'love', about: 'Name what you appreciate about the people in your life.', basis: 'A modern gratitude exercise. It trains your attention. Nobody needs to feel thankful for being treated badly.',
     level: 'Beginner', minutes: 4, often: 'Daily', audio: null, goals: ['love', 'family', 'peace'], free: true, done: 'You have noticed someone.',
     steps: [breath(3), { k: 'write', h: 'Someone in your life', ask: [{ id: 'who', label: 'Who?', eg: 'My brother' }, { id: 'what', label: 'What did they do or say that I appreciate?', hint: 'Something exact is better than something grand.', eg: 'He waited with me at the clinic' }] }, act('Tell him so, in one message')],
   },
 ];
 
+export const TECHNIQUES: Technique[] = [...FIRST, ...MORE].sort((x, y) => x.no - y.no);
+
 /** The daily ritual and free writing use the same player. They are not counted as techniques. */
-export type Run = Pick<Technique, 'id' | 'name' | 'about' | 'steps' | 'free' | 'done' | 'minutes'> & { category: CategoryId };
+export type Run = Pick<Technique, 'id' | 'name' | 'about' | 'steps' | 'plan' | 'free' | 'done' | 'minutes'> & { category: CategoryId };
 export const EXTRAS: Run[] = [
   { id: 'morning', name: 'Morning ritual', category: 'intention', about: 'Set your sankalpa, hear an affirmation and picture the day.', minutes: 6, free: true, done: 'Your morning is set. Now go and take that step.',
     steps: [breath(3), { k: 'write', h: 'Set your sankalpa', ask: [{ id: 'vow', label: 'Today I choose to…', eg: 'speak kindly, even when I am rushed' }] }, { k: 'cards', h: 'Your affirmation', text: 'Read it slowly, aloud or in your heart.', n: 1 },
       { k: 'picture', h: 'Picture the day', secs: 20, lines: ['See the first hour of your day.', 'See the moment when your intention will be tested.', 'See yourself keep it, in your own way.'] }, act('Leave ten minutes early, so I am not rushed')] },
-  { id: 'evening', name: 'Evening ritual', category: 'thanks', about: 'Give thanks, look back and let the day go.', minutes: 4, free: true, done: 'The day is complete. Rest well.',
+  { id: 'evening', name: 'Evening ritual', category: 'write', about: 'Give thanks, look back and let the day go.', minutes: 4, free: true, done: 'The day is complete. Rest well.',
     steps: [breath(3), { k: 'write', h: 'Give thanks', ask: [{ id: 'thanks', label: 'Today I am grateful for…', eg: 'The rain, and tea with my mother' }] }, { k: 'write', h: 'Look back', ask: [{ id: 'learn', label: 'What did today teach me?', eg: 'I need a break at four' }, { id: 'next', label: 'What do I choose for tomorrow?', hint: 'Optional.', optional: true, eg: 'A slower start' }] }] },
   { id: 'free', name: 'A free page', category: 'write', about: 'Write whatever is on your mind.', minutes: 5, free: true, done: 'It is on the page now.',
     steps: [{ k: 'write', h: 'What is on your mind?', long: true, ask: [{ id: 'page', label: 'My page', eg: 'Right now I…' }] }] },
 ];
 export const runOf = (id: string | undefined): Run | undefined => TECHNIQUES.find((t) => t.id === id) ?? EXTRAS.find((t) => t.id === id);
 export const techniqueOf = (id: string | undefined) => TECHNIQUES.find((t) => t.id === id);
-export const asksOf = (r: Run): Ask[] => r.steps.flatMap((x) => (x.k === 'write' ? x.ask : x.k === 'act' ? [{ id: 'act', label: x.label }] : x.k === 'choose' ? [{ id: x.id, label: x.h }] : []));
+/** The part of a programme that belongs to day `n`, counted from 1. */
+export function dayOf(p: Plan, n: number): Day {
+  if (n <= 1) return p.start;
+  if (n >= p.days) return p.end;
+  if (p.month && n % 30 === 0) return p.month;
+  if (p.weekly && n % 7 === 0) return p.weekly;
+  return p.each[(n - 2) % p.each.length];
+}
+export const stepsOf = (r: Run, n = 1): Step[] => (r.plan ? dayOf(r.plan, n).steps : r.steps);
+export const asksOf = (r: Run, n = 1): Ask[] => stepsOf(r, n).flatMap((x) => (x.k === 'write' ? x.ask : x.k === 'act' ? [{ id: 'act', label: x.label }] : x.k === 'choose' ? [{ id: x.id, label: x.h }] : []));
 
 /** Used until the person has written their own. */
 export const AFFIRMATIONS = ['I am capable of learning and growing.', 'I create opportunities through consistent action.', 'I welcome abundance while making responsible decisions.', 'I build relationships on mutual respect.', 'I have the courage to begin again.', 'I can take the next step without seeing the whole road.', 'I give my best, and I let go of what I cannot control.'];
+
+/** Short passages for self-study, in our own simple words. A new one each day. */
+export const PASSAGES: { text: string; source: string }[] = [
+  { text: 'You have a claim to the work, never to its fruits. Do not make the fruits your reason to act, and do not cling to doing nothing.', source: 'Bhagavad Gita 2.47' },
+  { text: 'Lift yourself by your own self, and do not let yourself sink. You can be your own friend, and you can be your own enemy.', source: 'Bhagavad Gita 6.5' },
+  { text: 'A lamp in a windless place does not flicker. So is the mind of one who has gathered it and practises.', source: 'Bhagavad Gita 6.19' },
+  { text: 'The restless mind is hard to hold, no doubt. But it can be held, by practice and by letting go.', source: 'Bhagavad Gita 6.35' },
+  { text: 'Lead me from the unreal to the real. Lead me from darkness to light. Lead me from death to what does not die.', source: 'Brihadaranyaka Upanishad 1.3.28' },
+  { text: 'The mind grows clear through friendliness to the happy, compassion for the suffering, joy in the good, and an even temper towards the rest.', source: 'Yoga Sutra 1.33' },
+  { text: 'The good is one thing and the pleasant is another. Both come to a person. The wise look at them closely, and choose the good.', source: 'Katha Upanishad 1.2.2' },
+];

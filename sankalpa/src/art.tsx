@@ -106,6 +106,24 @@ export function EmblemShape({ id }: { id: string }) {
           </G>))}
         <P d={ring(8, 2.5, 8, 0.3)} transform="translate(50 90)" fill={gold} />
       </G>);
+    case 'lamp': return ( // a brass diya
+      <G>
+        <Circle cx={50} cy={34} r={36} fill="url(#glow)" />
+        <P d="M50 4C66 22 65 42 50 50C35 42 34 22 50 4Z" fill={gold} /><P d="M50 20C58 31 57 42 50 47C43 42 42 31 50 20Z" fill="#FFF8E6" />
+        <P d="M6 50C22 55 78 55 94 50C93 72 74 84 50 84C26 84 7 72 6 50Z" fill={wood} /><Ellipse cx={50} cy={51.5} rx={44} ry={5.5} fill={gold} /><Ellipse cx={50} cy={51.5} rx={33} ry={3.2} fill={BROWN} />
+        <P d="M16 62C30 69 70 69 84 62" stroke={LINE} strokeWidth={2} strokeLinecap="round" fill="none" /><P d="M36 84H64L70 93H30Z" fill={gold} />
+      </G>);
+    case 'steps': return ( // the steps of a stepwell, with the sun at the top
+      <G>
+        <Circle cx={50} cy={22} r={30} fill="url(#glow)" /><Circle cx={50} cy={22} r={13} fill={pearl} /><P d={ring(12, 16, 25, 0.16)} transform="translate(50 22)" fill={gold} />
+        {[0, 1, 2, 3].map((i) => <G key={i}><Rect x={36 - i * 12} y={46 + i * 12} width={28 + i * 24} height={12} fill={i % 2 ? wood : gold} /><Rect x={36 - i * 12} y={46 + i * 12} width={28 + i * 24} height={2.6} fill="#FFF1D0" /></G>)}
+      </G>);
+    case 'leaf': return ( // a peepal leaf on the water
+      <G>
+        <Ellipse cx={50} cy={86} rx={44} ry={7} fill="none" stroke={LINE} strokeOpacity={0.6} strokeWidth={1.4} /><Ellipse cx={50} cy={86} rx={28} ry={4} fill={LINE} fillOpacity={0.4} />
+        <G transform="rotate(18 50 46)"><P d="M50 84C48 90 46 94 42 98" stroke={BROWN} strokeWidth={2.6} strokeLinecap="round" fill="none" /><P d="M50 -4C52 12 58 18 70 26C88 38 86 66 66 74C58 77 53 77 50 84C47 77 42 77 34 74C14 66 12 38 30 26C42 18 48 12 50 -4Z" fill={gold} />
+          <P d="M50 4V82M50 34C58 32 66 34 72 38M50 34C42 32 34 34 28 38M50 52C58 49 67 50 74 54M50 52C42 49 33 50 26 54M50 67C56 64 61 64 66 66M50 67C44 64 39 64 34 66" stroke={BROWN} strokeOpacity={0.6} strokeWidth={1.7} strokeLinecap="round" fill="none" /></G>
+      </G>);
     default: return <Lotus />;
   }
 }
@@ -244,6 +262,12 @@ export function TabIcon({ name, color }: { name: string; color: string }) {
     </Svg>
   );
 }
+/** Turns the sound of a practice on or off. */
+export const SoundButton = ({ on, onPress }: { on: boolean; onPress: () => void }) => (
+  <Pressable accessibilityRole="switch" accessibilityLabel="Sound" accessibilityState={{ checked: on }} aria-checked={on} onPress={onPress} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+    <Svg width={26} height={26} viewBox="0 0 26 26" {...quiet}><P d="M3 10H7.5L13 5V21L7.5 16H3Z" fill={LINE} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" /><P d={on ? 'M16.5 9.5C18.3 11.5 18.3 14.5 16.5 16.5M19.5 6.5C23 10 23 16 19.5 19.5' : 'M17 10L23 16M23 10L17 16'} stroke={LINE} strokeWidth={1.9} strokeLinecap="round" fill="none" /></Svg>
+  </Pressable>
+);
 /** The closing words, for dark and saffron grounds. */
 export const Closing = () => (
   <View accessible accessibilityLabel={`${CLOSING.roman}. ${CLOSING.meaning}`} style={{ alignItems: 'center', gap: 2 }}>

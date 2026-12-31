@@ -4,16 +4,17 @@ import { Pressable, View } from 'react-native';
 import { WISDOM, pathOf } from '../content';
 import { Entry, affirmations, deleteEntry, journal, sealed } from '../logic';
 import { useStore } from '../store';
-import { CATEGORIES, asksOf, runOf } from '../techniques';
+import { CATEGORIES, asksOf, dayOf, runOf } from '../techniques';
 import { Band, Button, Card, Chips, H2, Notice, Small, T, Top, c, f } from '../ui';
 import { longDate } from './Player';
 import type { Go } from '../../App';
 
-const title = (e: Entry) => (e.run === 'wisdom' && e.path ? pathOf(e.path).story.title : runOf(e.run)?.name ?? 'A practice');
+const title = (e: Entry) => (e.run === 'wisdom' && e.path ? pathOf(e.path).story.title : name(e));
+const name = (e: Entry) => { const r = runOf(e.run); return !r ? 'A practice' : r.plan && e.day ? `${r.name}. ${r.plan.unit === 'day' ? `Day ${e.day}: ` : ''}${dayOf(r.plan, e.day).h}` : r.name; };
 /** The questions and answers, in the order they were asked. */
 export function answers(e: Entry): { q: string; a: string }[] {
-  const r = runOf(e.run), known = r ? asksOf(r).filter((a) => e.words[a.id]).map((a) => ({ id: a.id, q: a.label, a: e.words[a.id] })) : [];
-  return [...known, ...Object.entries(e.words).filter(([k]) => !known.some((x) => x.id === k)).map(([k, a]) => ({ q: k === 'said' ? 'Affirmations' : k === 'act' ? 'Today I will…' : (e.path && WISDOM[e.path]?.prompt) || '', a }))];
+  const r = runOf(e.run), known = r ? asksOf(r, e.day).filter((a) => e.words[a.id]).map((a) => ({ id: a.id, q: a.label, a: e.words[a.id] })) : [];
+  return [...known, ...Object.entries(e.words).filter(([k]) => !known.some((x) => x.id === k)).map(([k, a]) => ({ q: k === 'said' ? 'Affirmations' : k === 'mantra' ? 'Mantra' : k === 'count' ? 'Repetitions' : k === 'minutes' ? 'Minutes' : k === 'passage' ? 'Passage' : k === 'act' ? 'Today I will…' : (e.path && WISDOM[e.path]?.prompt) || '', a }))];
 }
 export function Journal({ go }: { go: Go }) {
   const { s, set, today } = useStore();

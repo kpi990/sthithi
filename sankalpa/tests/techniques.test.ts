@@ -1,36 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import { PATHS, WISDOM } from '../src/content';
-import { EMPTY, Entry, State, activeDays, addEntry, addMonths, affirmations, canRun, cardsFor, canon, deleteEntry, isEntry, journal, mergeEntries, patchEntry, pickFor, readBackup, readState, saveWork, sealed, streak, suggested, workFor, writeBackup } from '../src/logic';
-import { AFFIRMATIONS, CATEGORIES, EXTRAS, FOCUS, TECHNIQUES, asksOf, techniqueOf } from '../src/techniques';
+import { EMPTY, Entry, State, activeDays, addEntry, addMonths, affirmations, canRun, cardsFor, canon, deleteEntry, isEntry, journal, mergeEntries, patchEntry, pickFor, readBackup, readState, saveWork, sealed, streak, suggested, standOf, underWay, workFor, writeBackup } from '../src/logic';
+import { AFFIRMATIONS, CATEGORIES, EXTRAS, FOCUS, PASSAGES, TECHNIQUES, asksOf, dayOf, stepsOf, techniqueOf } from '../src/techniques';
 
 const e = (x: Partial<Entry> = {}): Entry => ({ id: 'a', run: 'night', date: '2026-01-01', at: 1, words: { well: 'rain' }, ...x });
 const st = (x: Partial<State> = {}): State => ({ ...EMPTY, ...x });
 const plus = { exp: 2_000, ref: 'pay_1', source: 'web' as const };
 
 describe('the library', () => {
-  it('has twenty techniques, eight of them free, and is plain data', () => {
-    expect(TECHNIQUES).toHaveLength(20);
-    expect(TECHNIQUES.filter((t) => t.free)).toHaveLength(8);
+  it('has all eighty techniques in ten groups, twenty of them free, as plain data', () => {
+    expect(TECHNIQUES.map((t) => t.no)).toEqual(Array.from({ length: 80 }, (_, i) => i + 1));
+    expect(TECHNIQUES.filter((t) => t.free)).toHaveLength(20);
+    expect(CATEGORIES).toHaveLength(10);
+    for (const k of CATEGORIES) expect(TECHNIQUES.some((t) => t.category === k.id && t.free), k.id).toBe(true);
     expect(JSON.parse(JSON.stringify(TECHNIQUES))).toEqual(TECHNIQUES);
-    expect(new Set([...TECHNIQUES, ...EXTRAS].map((t) => t.id)).size).toBe(23);
-    expect(new Set(TECHNIQUES.map((t) => t.no)).size).toBe(20);
+    expect(new Set([...TECHNIQUES, ...EXTRAS].map((t) => t.id)).size).toBe(83);
+    expect(new Set(TECHNIQUES.map((t) => t.name)).size).toBe(80);
   });
-  it('fills in every field, and every step can be played', () => {
+  it('fills in every field, and every step of every day can be played', () => {
     for (const t of [...TECHNIQUES, ...EXTRAS]) {
       expect(t.id, t.id).toMatch(/^[a-z]+$/); // ids are used in links
-      const ids = asksOf(t).map((a) => a.id);
-      expect(new Set(ids).size, t.id).toBe(ids.length);
-      expect(t.steps.length, t.id).toBeGreaterThan(0);
-      for (const x of t.steps) {
-        if (x.k === 'say') for (const k of x.from) expect(ids, t.id).toContain(k);
-        if (x.k === 'picture') { expect(x.lines.length).toBeGreaterThan(1); expect(x.secs).toBeGreaterThan(9); }
-        if (x.k === 'write') for (const a of x.ask) expect(a.label.length, t.id).toBeGreaterThan(2);
+      expect(!!t.plan, t.id).toBe(t.steps.length === 0);
+      const known = new Set<string>();
+      for (let d = 1; d <= (t.plan?.days ?? 1); d++) {
+        const steps = stepsOf(t, d), ids = asksOf(t, d).map((a) => a.id);
+        expect(steps.length, `${t.id} ${d}`).toBeGreaterThan(0);
+        expect(new Set(ids).size, `${t.id} ${d}`).toBe(ids.length);
+        for (const x of steps) {
+          // Words can only be repeated once they have been written.
+          for (const k of x.k === 'say' ? x.from : x.k === 'lines' ? [x.from] : x.k === 'write' ? x.show ?? [] : []) expect(known.has(k), `${t.id} ${d} ${k}`).toBe(true);
+          if (x.k === 'picture') { expect(x.lines.length).toBeGreaterThan(1); expect(x.secs).toBeGreaterThan(9); }
+          if (x.k === 'sit') expect(x.minutes.every((m) => m > 0 && m <= 30), t.id).toBe(true);
+          if (x.k === 'write') for (const a of x.ask) { expect(a.label.length, t.id).toBeGreaterThan(1); known.add(a.id); }
+        }
       }
     }
     for (const t of TECHNIQUES) { for (const x of [t.about, t.basis, t.done]) expect(x.length, t.id).toBeGreaterThan(10); expect(t.goals.length, t.id).toBeGreaterThan(0); for (const l of t.sources ?? []) expect(l.url).toMatch(/^https:/); }
-    for (const k of CATEGORIES) { expect(TECHNIQUES.some((t) => t.category === k.id)).toBe(true); expect(PATHS.some((p) => p.id === k.emblem)).toBe(true); }
   });
-  it('promises nothing it cannot keep', () => { expect(JSON.stringify([TECHNIQUES, EXTRAS, AFFIRMATIONS, WISDOM])).not.toMatch(/guarantee|universe will|attract|magic|proven/i); });
+  it('gives every short programme a day of its own, with a review each week and month in the long ones', () => {
+    for (const t of TECHNIQUES) { const p = t.plan; if (!p) continue; if (p.days <= 10) expect(p.each, t.id).toHaveLength(p.days - 2); else { expect(dayOf(p, 7), t.id).toBe(p.weekly); if (p.days === 90) { expect(dayOf(p, 30)).toBe(p.month); expect(dayOf(p, 60)).toBe(p.month); } } expect(dayOf(p, p.days)).toBe(p.end); }
+  });
+  it('promises nothing it cannot keep', () => { expect(JSON.stringify([TECHNIQUES, EXTRAS, AFFIRMATIONS, WISDOM, PASSAGES])).not.toMatch(/guarantee|universe will|attract|magic|proven/i); });
   it('starts every focus with a free technique that serves it', () => {
     expect(FOCUS).toHaveLength(10);
     for (const x of FOCUS) { expect(x.picks, x.id).toHaveLength(4); expect(techniqueOf(x.picks[0])?.free, x.id).toBe(true); expect(techniqueOf(x.picks[0])?.goals, x.id).toContain(x.id); for (const p of x.picks) expect(techniqueOf(p), p).toBeTruthy(); expect(PATHS.some((p) => p.id === x.path)).toBe(true); }
@@ -41,7 +51,7 @@ describe('the library', () => {
 describe('suggestions', () => {
   it('blends the chosen areas and only picks what can be opened', () => {
     const s = st({ focus: ['career', 'peace'] });
-    expect(suggested(s).slice(0, 2).map((t) => t.id)).toEqual(['process', 'night']);
+    expect(suggested(s).slice(0, 2).map((t) => t.id)).toEqual(['process', 'letgo']);
     for (let d = 1; d < 29; d++) expect(pickFor(s, `2026-02-${String(d).padStart(2, '0')}`).free).toBe(true);
     expect(canRun(s, 'letter', 0)).toBe(false); expect(canRun({ ...s, pass: plus }, 'letter', 0)).toBe(true); expect(canRun(s, 'nothing', 0)).toBe(false);
   });
@@ -98,5 +108,26 @@ describe('the journal', () => {
     const r = readState(JSON.stringify(st({ entries: [e(), { id: 'x' } as Entry], focus: ['career', 'nope' as never] })));
     expect(r.damaged).toBe(true); expect(r.state.entries).toHaveLength(1); expect(r.state.focus).toEqual(['career']);
     expect(isEntry(e({ run: 'fromthefuture' }))).toBe(true);
+  });
+});
+
+describe('programmes', () => {
+  const on = (run: string, ...days: [string, number][]) => st({ entries: days.map(([date, day], i) => e({ id: `p${i}`, run, date, day, at: i, words: { vow: `v${day}` } })) });
+  it('moves on one day at a time, and a missed week does not reset it', () => {
+    expect(standOf(EMPTY, 'seventhanks', '2026-01-01')).toEqual({ day: 1, ready: true, under: false, words: {} });
+    const s = on('seventhanks', ['2026-01-01', 1], ['2026-01-02', 2]);
+    expect(standOf(s, 'seventhanks', '2026-01-02')).toMatchObject({ day: 3, ready: false, under: true });
+    expect(standOf(s, 'seventhanks', '2026-01-20')).toMatchObject({ day: 3, ready: true, words: { vow: 'v2' } });
+    expect(underWay(s, '2026-01-20').map((x) => x.t.id)).toEqual(['seventhanks']);
+  });
+  it('can be finished and begun again, with fresh words', () => {
+    const all = Array.from({ length: 7 }, (_, i) => [`2026-01-0${i + 1}`, i + 1] as [string, number]);
+    expect(standOf(on('seventhanks', ...all), 'seventhanks', '2026-01-08')).toEqual({ day: 1, ready: true, under: false, words: {} });
+    expect(standOf(on('seventhanks', ...all, ['2026-01-08', 1]), 'seventhanks', '2026-01-09')).toMatchObject({ day: 2, words: { vow: 'v1' } });
+  });
+  it('keeps the place when a page is deleted', () => { const s = on('seventhanks', ['2026-01-01', 1], ['2026-01-02', 2]); expect(standOf(deleteEntry(s, 'p1'), 'seventhanks', '2026-01-03').day).toBe(3); });
+  it('does the parts of 369 within one day, and starts again the next', () => {
+    const s = on('threesixnine', ['2026-01-01', 1]);
+    expect(standOf(s, 'threesixnine', '2026-01-01')).toMatchObject({ day: 2, ready: true }); expect(standOf(s, 'threesixnine', '2026-01-02')).toMatchObject({ day: 1, ready: true, under: false });
   });
 });
