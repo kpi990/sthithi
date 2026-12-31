@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { accounts, useAccount } from '../account';
-import { Gear, Dawn, Emblem, Mala, Mandala } from '../art';
+import { Closing, Gear, Dawn, Emblem, Mala, Mandala } from '../art';
 import { pathOf } from '../content';
 import { BRAND } from '../legal';
 import { MAX_ACTIVE, addMonths, dayNumber, hasPlus, journal, kept, logDay, patchEntry, pickFor, reviewDue } from '../logic';
@@ -97,6 +97,7 @@ export function Today({ go }: { go: Go }) {
         <View style={{ width: 200, height: 200, alignItems: 'center', justifyContent: 'center', marginTop: -30 }}><View style={{ position: 'absolute' }}><Mandala size={200} /></View><Emblem id="lakshmi" size={104} /></View>
         <H style={{ color: c.white, textAlign: 'center', fontSize: 24, lineHeight: 35 }}>{s.vows.length ? 'Ready for your next vow?' : 'What you seek begins with what you choose today.'}</H>
         {s.vows.length ? <T style={{ color: c.white, textAlign: 'center' }}>Your finished vows are kept in My Journey.</T> : null}
+        {s.vows.length && !active.length ? <Closing /> : null}
         <Button on="dark" style={{ alignSelf: 'stretch' }} label={s.vows.length ? 'Make a new sankalpa' : 'Make my first sankalpa'} onPress={() => go('create')} />
         {active.map((v) => <Button key={v.id} on="dark" kind="light" style={{ alignSelf: 'stretch' }} label={v.statement} onPress={() => set((x) => ({ ...x, activeId: v.id }))} />)}
       </Band>

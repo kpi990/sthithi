@@ -1,7 +1,7 @@
 // Plays any technique from its data: breathe, read, write, picture, say, act. What the person writes becomes a journal entry.
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { Emblem, Mandala } from '../art';
+import { Closing, Emblem, Mandala } from '../art';
 import { Entry, addEntry, addMonths, canRun, cardsFor, needsSupport, saveWork, workFor } from '../logic';
 import { useStore } from '../store';
 import { CATEGORIES, Step, runOf } from '../techniques';
@@ -71,6 +71,7 @@ export function Player({ go, id }: { go: Go; id: string }) {
           <View style={{ width: 280, height: 280, alignItems: 'center', justifyContent: 'center' }}><View style={{ position: 'absolute' }}><Mandala size={280} /></View><Emblem id={CATEGORIES.find((q) => q.id === run.category)!.emblem} size={120} /></View>
           <Title>Practice complete</Title>
           <D>{run.done}</D>
+          {id === 'evening' || id === 'reset' ? <Closing /> : null}
           {open ? <D>It opens on {longDate(open)}.</D> : null}
           {words.act ? <View style={{ alignSelf: 'stretch', backgroundColor: c.goldPale, borderRadius: 24, padding: 18, gap: 4 }}><Small>Your step today</Small><T style={{ fontFamily: f.m }}>{words.act.trim()}</T></View> : null}
           {id === 'sankalpa' && !s.vows.some((v) => v.status === 'active') ? <Button on="dark" kind="light" style={{ alignSelf: 'stretch' }} label="Keep it as a daily vow" onPress={() => { startForm(words.vow?.trim() ?? '', words.act?.trim() ?? ''); go('create'); }} /> : null}

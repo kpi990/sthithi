@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Gear, Mala, Niche } from '../art';
+import { Closing, Gear, Mala, Niche } from '../art';
 import { pathOf } from '../content';
 import { Direction, Vow, acted, activeDays, addReview, hasPlus, journal, kept, localDate, needsSupport, streak, updateVow } from '../logic';
 import { useStore } from '../store';
@@ -33,6 +33,7 @@ export function Review({ go, adjust }: { go: Go; adjust?: boolean }) {
         <Mala id={p.id} done={vow.days} total={vow.days} size={240} />
         <H style={{ color: c.white, textAlign: 'center' }}>You kept all {vow.days} days</H>
         <T style={{ color: c.white, textAlign: 'center' }}>Offer thanks to whoever helped you, seen and unseen.</T>
+        <Closing />
       </Band> : <Top title={adjust ? 'Adjust your plan' : 'Look back on your week'} color={p.tint} line={`${p.field}2A`} left={<Button kind="plain" label="Back" style={{ paddingHorizontal: 0 }} onPress={() => go('today')} />} art={<Niche id={p.id} color={p.field} size={74} />} />}
       <Band style={{ paddingTop: 12 }}>
         {adjust ? null : <>

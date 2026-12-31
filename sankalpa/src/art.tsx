@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path as P, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { c } from './ui';
+import { CLOSING } from './content';
+import { T, c, f } from './ui';
 
 const gold = 'url(#gold)', pearl = 'url(#pearl)', rose = 'url(#rose)', wine = 'url(#wine)', wood = 'url(#wood)';
 const LINE = '#FFDF9E', BROWN = '#7A3A12', K = '#3B1A0E';
@@ -243,5 +244,13 @@ export function TabIcon({ name, color }: { name: string; color: string }) {
     </Svg>
   );
 }
+/** The closing words, for dark and saffron grounds. */
+export const Closing = () => (
+  <View accessible accessibilityLabel={`${CLOSING.roman}. ${CLOSING.meaning}`} style={{ alignItems: 'center', gap: 2 }}>
+    <T style={{ color: '#FFE3A8', fontFamily: f.s, fontSize: 27, lineHeight: 44, textAlign: 'center' }}>{CLOSING.script}</T>
+    <T style={{ color: c.white, fontFamily: f.m, textAlign: 'center' }}>{CLOSING.roman}</T>
+    <T style={{ color: c.white, textAlign: 'center' }}>{CLOSING.meaning}</T>
+  </View>
+);
 /** Opens Settings from the pages people visit most. */
 export const Gear = ({ onPress, color = c.saffron }: { onPress: () => void; color?: string }) => <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={onPress} style={{ width: 48, height: 48, alignItems: 'flex-end', justifyContent: 'center' }}><TabIcon name="options" color={color} /></Pressable>;

@@ -141,6 +141,8 @@ export const PATHS: Path[] = [
     care: 'You do not have to do this alone. Please reach out to someone you trust, and to a professional if you can.',
   },
 ];
+/** Shown where something ends: a finished vow, a closed day, an intention that was reset. A popular modern phrase in Sanskrit. No scripture is claimed for it. */
+export const CLOSING = { script: 'अन्तः अस्ति प्रारम्भः', roman: 'Antah asti prarambhah', meaning: 'The end is the beginning.' };
 /** What turns each story into a practice: how it can be read, a question for the journal, a step for the day and a technique to go with it. */
 export const WISDOM: Record<string, { meaning: string; prompt: string; daily: string; look: string; technique: string }> = {
   ganesha: { meaning: 'Ganesha is honoured at beginnings and as a remover of obstacles. Here the obstacle is the obvious way of seeing the task. He wins by asking what it means before he moves.', prompt: 'Which race am I running because someone else named the rules?', daily: 'Clear one small obstacle from your path before noon.', look: 'Did the task change once you asked what it was for?', technique: 'sankalpa' },
