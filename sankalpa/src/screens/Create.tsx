@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Niche } from '../art';
 import { PATHS, pathOf } from '../content';
-import { FREE_LENGTH, LENGTHS, canCreate, checkVow, hasPlus, needsSupport } from '../logic';
+import { FREE_LENGTH, LENGTHS, canCreate, checkVow, hasPlus, needsSupport, newId } from '../logic';
+import { FOCUS } from '../techniques';
 import { useStore } from '../store';
 import { Band, Button, Card, Choice, Field, H2, Top, Notice, Small, T, c, f, st } from '../ui';
 import type { Go } from '../../App';
@@ -33,13 +34,15 @@ export function PathRow({ id, onPress, locked, selected }: { id: string; onPress
 type Form = { pathId: string; step: number; statement: string; sign: string; obstacle: string; plan: string; action: string; days: number; rounds: number };
 let kept: Form | null = null;
 export const forgetForm = () => { kept = null; };
+/** Carries words from a practice into a new vow. The person still chooses the path. */
+export const startForm = (statement: string, action: string) => { kept = { pathId: '', step: 0, statement, sign: '', obstacle: '', plan: '', action, days: FREE_LENGTH, rounds: 108 }; };
 
 function Full({ go, limit }: { go: Go; limit: boolean }) {
   return (
     <View>
       <Top title={limit ? 'Three vows are under way' : 'You have a vow under way'} left={<Button kind="plain" label="Back" style={{ paddingHorizontal: 0 }} onPress={() => go('today')} />} />
       <Band style={{ paddingTop: 12 }}>
-        <T>{limit ? 'Three is plenty to keep well. Finish one, or set one down in Journey, before you begin another.' : 'One vow, kept well, is a good way to begin. You can start another when it is complete, or set it down in Journey.'}</T>
+        <T>{limit ? 'Three is plenty to keep well. Finish one, or set one down in My Journey, before you begin another.' : 'One vow, kept well, is a good way to begin. You can start another when it is complete, or set it down in My Journey.'}</T>
         <Button label="Go to my vow" onPress={() => go('today')} />
         {limit ? null : <Button kind="light" label="Keep more than one with Plus" onPress={() => go('plus')} />}
       </Band>
@@ -64,6 +67,7 @@ function Form({ go, preset }: { go: Go; preset?: string }) {
   const [days, setDays] = useState(was?.days ?? FREE_LENGTH), [rounds, setRounds] = useState(was?.rounds ?? 108);
   const done = useRef(false);
   useEffect(() => { if (!done.current) kept = { pathId, step, statement, sign, obstacle, plan, action, days, rounds }; });
+  const fits = (id: string) => FOCUS.some((x) => x.path === id && s.focus.includes(x.id)); // paths that suit the chosen focus come first
   const p = pathOf(pathId);
   const hints = checkVow(statement);
   const support = [statement, sign, obstacle, plan, action].some(needsSupport);
@@ -74,7 +78,7 @@ function Form({ go, preset }: { go: Go; preset?: string }) {
     if (canCreate(s, pathId, days) !== 'ok') return go('plus');
     done.current = true;
     forgetForm();
-    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+    const id = newId();
     set((x) => ({
       ...x, activeId: id, draft: null,
       vows: [...x.vows, { id, pathId, statement: statement.trim(), sign: sign.trim(), obstacle: obstacle.trim(), plan: plan.trim(), action: action.trim(), days, rounds, start: today, status: 'active', log: {}, reviews: [], at: Date.now() }],
@@ -90,7 +94,7 @@ function Form({ go, preset }: { go: Go; preset?: string }) {
       art={step ? <Niche id={p.id} color={p.field} size={74} /> : null} />
     <Band style={{ paddingTop: 12 }}>
       {step === 0 && <>
-        {PATHS.map((x) => {
+        {[...PATHS].sort((a, b) => Number(fits(b.id)) - Number(fits(a.id))).map((x) => {
           const locked = !x.free && !plus;
           return <PathRow key={x.id} id={x.id} locked={locked} selected={x.id === pathId} onPress={() => { if (locked) return go('plus'); setPath(x.id); setStep(1); }} />;
         })}

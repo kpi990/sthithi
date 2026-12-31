@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Mala, Niche } from '../art';
+import { Gear, Mala, Niche } from '../art';
 import { pathOf } from '../content';
-import { Direction, Vow, acted, addReview, hasPlus, kept, localDate, needsSupport, updateVow } from '../logic';
+import { Direction, Vow, acted, activeDays, addReview, hasPlus, journal, kept, localDate, needsSupport, streak, updateVow } from '../logic';
 import { useStore } from '../store';
 import { Band, Button, Card, Choice, Field, H, H2, Notice, Small, T, Top, c, f, st } from '../ui';
 import { Support } from './Create';
@@ -113,13 +113,23 @@ export function VowList({ go }: { go: Go }) {
     </>
   );
 }
+export const Total = ({ n, t }: { n: number; t: string }) => <View style={{ flex: 1, alignItems: 'center', backgroundColor: c.mist, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 4 }}><T style={{ fontFamily: f.b, fontSize: 26, lineHeight: 32, color: c.saffron }}>{n}</T><Small style={{ textAlign: 'center' }}>{t}</Small></View>;
+const MARKS = [1, 7, 21, 41, 90, 180, 365];
 export function Journey({ go }: { go: Go }) {
-  const { s } = useStore();
-  if (!s.vows.length) return <View><Top title="Your journey" sub="Your vows, notes and weekly reviews will gather here." /><Band><Button label="Make my first sankalpa" onPress={() => go('create')} /></Band></View>;
+  const { s, today } = useStore(), days = activeDays(s).length, row = streak(s, today), done = journal(s).length, next = MARKS.find((m) => m > days);
   return (
     <View>
-    <Top title="Your journey" sub="What you vowed, and how you kept it." />
-    <Band style={{ paddingTop: 12 }}><VowList go={go} /></Band>
+    <Top title="My Journey" sub={days ? 'What you practised, and how you kept it.' : 'Your vows, notes and weekly reviews will gather here.'} right={<Gear onPress={() => go('options')} />} />
+    <Band style={{ paddingTop: 12 }}>
+      {days ? <>
+        <View style={{ flexDirection: 'row', gap: 10 }}><Total n={days} t={days === 1 ? 'day in all' : 'days in all'} /><Total n={row} t="in a row" /><Total n={done} t={done === 1 ? 'journal page' : 'journal pages'} /></View>
+        <Card>
+          <H2>Milestones</H2>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{MARKS.map((m) => <View key={m} accessible accessibilityLabel={`${m} ${m === 1 ? 'day' : 'days'}, ${days >= m ? 'reached' : 'not reached yet'}`} style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: days >= m ? c.saffron : c.pale }}><T style={{ fontFamily: f.m, color: days >= m ? c.white : c.soft }}>{m}</T></View>)}</View>
+          <Small>{next ? `${next - days} more ${next - days === 1 ? 'day' : 'days'} of practice to ${next}. ` : ''}Days in all never reset. If you miss a day, carry on from here.</Small>
+        </Card></> : null}
+      {s.vows.length ? <><H2>Your vows</H2><VowList go={go} /></> : <Button label="Make my first sankalpa" onPress={() => go('create')} />}
+    </Band>
     </View>
   );
 }

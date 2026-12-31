@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path as P, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { c } from './ui';
 
@@ -236,8 +236,12 @@ export function TabIcon({ name, color }: { name: string; color: string }) {
     <Svg width={26} height={26} viewBox="0 0 26 26" {...quiet}>
       {name === 'today' ? <><P d="M2.5 14.5C6 16 20 16 23.5 14.5C22.5 20.5 18.5 23 13 23C7.5 23 3.5 20.5 2.5 14.5Z" {...p} /><P d="M13 2.5C17 7 16.5 11 13 12.3C9.5 11 9 7 13 2.5Z" {...p} fillOpacity={0.3} /></> : null}
       {name === 'paths' ? <><P d="M13 21C8.5 18 8.5 9.5 13 4C17.5 9.5 17.5 18 13 21Z" {...p} fillOpacity={0.3} /><P d="M13 21C7.5 21 4 16.5 4.5 9.5C7 10.3 8.7 11.3 10 12.8M13 21C18.5 21 22 16.5 21.5 9.5C19 10.3 17.3 11.3 16 12.8" {...p} /><P d="M7 23.5H19" {...p} /></> : null}
+      {name === 'manifest' ? <><P d="M13 1.8C13.9 8.6 17.4 12.1 24.2 13C17.4 13.9 13.9 17.4 13 24.2C12.1 17.4 8.6 13.9 1.8 13C8.6 12.1 12.1 8.6 13 1.8Z" {...p} fillOpacity={0.3} /><Circle cx={21} cy={5} r={1.6} fill={color} /><Circle cx={5} cy={21} r={1.6} fill={color} /></> : null}
+      {name === 'journal' ? <><P d="M5 3.5H18.5A2.5 2.5 0 0 1 21 6V22.5H7.5A2.5 2.5 0 0 1 5 20Z" {...p} /><P d="M5 20A2.5 2.5 0 0 1 7.5 17.8H21M9.5 8H16.5M9.5 12H14" {...p} fill="none" /></> : null}
       {name === 'journey' ? <><Circle cx={13} cy={10.5} r={3.6} {...p} strokeWidth={1.3} /><P d={dots(11, 8.4, 1.55, 0.5)} transform="translate(13 10.5)" fill={color} /><P d="M13 19.5L10.8 24.5H15.2Z" {...p} /></> : null}
       {name === 'options' ? <><P d="M3 8H11.5M19.5 8H23M3 18H6.5M14.5 18H23" {...p} /><Circle cx={15.5} cy={8} r={3.6} {...p} /><Circle cx={10.5} cy={18} r={3.6} {...p} /></> : null}
     </Svg>
   );
 }
+/** Opens Settings from the pages people visit most. */
+export const Gear = ({ onPress, color = c.saffron }: { onPress: () => void; color?: string }) => <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={onPress} style={{ width: 48, height: 48, alignItems: 'flex-end', justifyContent: 'center' }}><TabIcon name="options" color={color} /></Pressable>;

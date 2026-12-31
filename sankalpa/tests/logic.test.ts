@@ -75,7 +75,7 @@ describe('saved data', () => {
   it('accepts its own backup and leaves the pass out of it', () => {
     const raw = writeBackup(st([vow(3)], { pass }));
     expect(raw).not.toContain('pay_1');
-    expect(kept(readBackup(raw)![0])).toBe(3);
+    expect(kept(readBackup(raw)!.vows[0])).toBe(3);
   });
   it('refuses a broken or foreign backup', () => {
     const w = (v: unknown) => JSON.stringify({ app: 'sankora', v: 1, vows: v });

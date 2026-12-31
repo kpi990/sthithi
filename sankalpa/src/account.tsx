@@ -3,7 +3,7 @@
 import { SupabaseClient, createClient } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { EMPTY, Vow, canon, isVow, mergeVows } from './logic';
+import { EMPTY, State, Vow, canon, isEntry, isVow, mergeEntries, mergeVows } from './logic';
 import { storage } from './session';
 import { useStore } from './store';
 
@@ -17,6 +17,26 @@ const quick: typeof fetch = (input, init) => {
   return fetch(input, { ...init, signal: stop.signal }).finally(() => clearTimeout(t));
 };
 const db: SupabaseClient | null = url && key ? createClient(url, key, { auth: { storage, detectSessionInUrl: false }, global: { fetch: quick } }) : null;
+
+/** Reads a whole table a page at a time, because the server returns at most 1,000 rows at once. */
+async function pull<X extends { id: string }>(table: 'vows' | 'entries', uid: string, good: (x: unknown) => x is X): Promise<X[]> {
+  const out: X[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db!.from(table).select('data').eq('user_id', uid).order('id').range(from, from + 999).retry(false);
+    if (error) throw error;
+    out.push(...data.map((r) => r.data as unknown).filter(good));
+    if (data.length < 1000) return out;
+  }
+}
+/** Writes only the rows that differ from the online copy. */
+async function push(table: 'vows' | 'entries', uid: string, merged: { id: string }[], online: { id: string }[]) {
+  const before = new Map(online.map((v) => [v.id, canon(v)])), changed = merged.filter((v) => before.get(v.id) !== canon(v));
+  for (let i = 0; i < changed.length; i += 200) {
+    const { error } = await db!.from(table).upsert(changed.slice(i, i + 200).map((v) => ({ user_id: uid, id: v.id, data: v })), { onConflict: 'user_id,id' });
+    if (error) throw error;
+  }
+}
+const mark = (s: Pick<State, 'vows' | 'entries'>) => canon([s.vows, s.entries]);
 
 type User = { id: string; email: string; since: string };
 type Ctx = {
@@ -54,21 +74,15 @@ export function Account({ children }: { children: React.ReactNode }) {
     if (!db || !u) return false;
     setState('saving');
     try {
-      const { data, error } = await db.from('vows').select('data').eq('user_id', u.id).retry(false);
-      if (error) throw error;
-      const online = data.map((r) => r.data as unknown).filter(isVow), before = new Map(online.map((v) => [v.id, canon(v)]));
+      const [online, pages] = await Promise.all([pull('vows', u.id, isVow), pull('entries', u.id, isEntry)]);
       if (me.current?.id !== u.id) return false;
-      const merged = mergeVows(now.current.vows, online);
-      const changed = merged.filter((v) => before.get(v.id) !== canon(v));
-      if (changed.length) {
-        const r = await db.from('vows').upsert(changed.map((v) => ({ user_id: u.id, id: v.id, data: v })), { onConflict: 'user_id,id' });
-        if (r.error) throw r.error;
-      }
+      const merged = { vows: mergeVows(now.current.vows, online), entries: mergeEntries(now.current.entries, pages) };
+      await Promise.all([push('vows', u.id, merged.vows, online), push('entries', u.id, merged.entries, pages)]);
       if (me.current?.id !== u.id) return false;
-      done.current = canon(merged);
+      done.current = mark(merged);
       set((x) => {
         const vows = mergeVows(x.vows, online);
-        return { ...x, owner: u.id, vows, activeId: x.activeId ?? vows.find((v: Vow) => v.status === 'active')?.id ?? null };
+        return { ...x, owner: u.id, vows, entries: mergeEntries(x.entries, pages), activeId: x.activeId ?? vows.find((v: Vow) => v.status === 'active')?.id ?? null };
       });
       setState('saved');
       return true;
@@ -88,10 +102,10 @@ export function Account({ children }: { children: React.ReactNode }) {
     return () => a.remove();
   }, [user, sync]);
   useEffect(() => {
-    if (!user || !done.current || canon(s.vows) === done.current) return;
+    if (!user || !done.current || mark(s) === done.current) return;
     const t = setTimeout(sync, 1500);
     return () => clearTimeout(t);
-  }, [s.vows, user, sync]);
+  }, [s.vows, s.entries, user, sync]);
 
   const forget = useCallback(async () => { me.current = null; setUser(null); setState('idle'); await db?.auth.signOut({ scope: 'local' }).catch(() => {}); }, []);
   const value: Ctx = {

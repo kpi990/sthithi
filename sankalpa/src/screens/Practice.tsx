@@ -3,26 +3,26 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, View, useWindowDimensions } from 'react-native';
 import { Mala, Mandala, Niche, useStill } from '../art';
 import { pathOf } from '../content';
-import { dayNumber, logDay, needsSupport } from '../logic';
+import { affirmations, cardsFor, dayNumber, logDay, needsSupport } from '../logic';
 import { useStore } from '../store';
 import { Band, Button, Field, H, H2, Small, T, c, f, st } from '../ui';
 import { Support } from './Create';
 import type { Go } from '../../App';
 
-const tap = (big = false) => { if (Platform.OS !== 'web') (big ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {}); };
+export const tap = (big = false) => { if (Platform.OS !== 'web') (big ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {}); };
 const D = (p: React.ComponentProps<typeof T>) => <T {...p} style={[{ color: c.white, textAlign: 'center' }, p.style]} />;
 
-function Breath({ onDone }: { onDone: () => void }) {
-  const [n, setN] = useState(0); // half-breaths completed; six slow breaths
+export function Breath({ onDone, breaths = 6 }: { onDone: () => void; breaths?: number }) {
+  const [n, setN] = useState(0); // half-breaths completed
   const still = useStill();
   const scale = useRef(new Animated.Value(0.6)).current;
-  const total = 12;
+  const total = breaths * 2;
   useEffect(() => {
     if (n >= total) return;
     if (!still) Animated.timing(scale, { toValue: n % 2 ? 0.6 : 1, duration: n % 2 ? 5800 : 3900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }).start();
     const t = setTimeout(() => setN(n + 1), n % 2 ? 6000 : 4000);
     return () => clearTimeout(t);
-  }, [n, still, scale]);
+  }, [n, still, scale, total]);
   const over = n >= total;
   return (
     <>
@@ -32,7 +32,7 @@ function Breath({ onDone }: { onDone: () => void }) {
         <Animated.View style={{ position: 'absolute', transform: [{ scale: still ? 1 : scale }] }}><Mandala size={310} /></Animated.View>
         <View style={{ position: 'absolute', width: 164, height: 164, borderRadius: 82, backgroundColor: c.saffron }} />
         <T accessibilityLiveRegion="polite" style={{ color: c.white, fontFamily: f.d, fontSize: 23, lineHeight: 34 }}>{over ? 'Good' : n % 2 ? 'Breathe out' : 'Breathe in'}</T>
-        <D style={{ fontSize: 15.5 }}>{over ? 'Six slow breaths' : `Breath ${Math.floor(n / 2) + 1} of 6`}</D>
+        <D style={{ fontSize: 15.5 }}>{over ? `${breaths} slow breaths` : `Breath ${Math.floor(n / 2) + 1} of ${breaths}`}</D>
       </View>
       <Button on="dark" kind={over ? 'main' : 'light'} label={over ? 'Continue' : 'Skip ahead'} onPress={onDone} />
     </>
@@ -83,6 +83,7 @@ export function Practice({ go }: { go: Go }) {
           <D>Say it aloud, or in your heart, three times.</D>
           <H style={{ color: c.gold, textAlign: 'center', marginVertical: 26 }}>{vow.statement}</H>
           {vow.sign ? <D>Picture this for a moment: {vow.sign}</D> : <D>Picture one ordinary moment when this is true.</D>}
+          {affirmations(s).length ? <D style={{ color: c.gold }}>{cardsFor(s, date, 1)[0]}</D> : null}
           <D>Now remember what may get in the way, and your answer to it: {vow.plan}</D>
           <Button on="dark" label="I have said it" onPress={next} />
         </>}

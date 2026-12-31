@@ -69,6 +69,19 @@ export const Top = ({ title, sub, left, right, color = c.pale, line = '#B347002E
   </Band>
 );
 export const Card = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[{ backgroundColor: c.white, borderRadius: 24, borderWidth: 1, borderColor: c.line, padding: 18, gap: 12 }, style]}>{children}</View>;
+export const Tag = ({ children }: { children: string }) => <T style={{ fontFamily: f.m, fontSize: 14, color: c.ink, backgroundColor: c.goldPale, borderRadius: 10, paddingHorizontal: 9, overflow: 'hidden' }}>{children}</T>;
+/** Choices that wrap onto more lines. `many` lets the person pick more than one. */
+export function Chips({ options, value, onChange, label, many }: { label: string; many?: boolean; options: { v: string; t: string }[]; value: string[]; onChange: (v: string) => void }) {
+  return (
+    <View accessibilityRole={many ? undefined : 'radiogroup'} accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {options.map((o) => {
+        const on = value.includes(o.v);
+        return <Pressable key={o.v} accessibilityRole={many ? 'checkbox' : 'radio'} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(o.v)} style={{ minHeight: 46, justifyContent: 'center', borderRadius: 23, borderWidth: 1.5, paddingHorizontal: 16, borderColor: on ? c.saffron : c.edge, backgroundColor: on ? c.saffron : c.white }}>
+          <RNText style={{ fontFamily: f.m, fontSize: 16, color: on ? c.white : c.ink }}>{o.t}</RNText></Pressable>;
+      })}
+    </View>
+  );
+}
 export const Notice = ({ children }: { children: React.ReactNode }) => (
   <View style={{ backgroundColor: c.goldPale, borderRadius: 14, padding: 14 }}><T style={{ fontSize: 15.5, lineHeight: 22 }}>{children}</T></View>
 );

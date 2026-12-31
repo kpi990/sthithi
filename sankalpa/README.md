@@ -13,10 +13,16 @@ npm run typecheck
 npm test
 ```
 
+## Practices
+
+- `src/techniques.ts` holds the practice library as plain data: 20 techniques (the first phase of a plan of 80), the morning and evening rituals, and the ten focus areas. `src/screens/Player.tsx` plays any of them. To add one, add an entry; `tests/techniques.test.ts` checks it.
+- The library ships inside the app today. Because it is plain data, it can later be served from a content database, so that new techniques arrive without an app release. Sequence: add storage, check each entry on arrival, and keep the built-in copy for offline use.
+- `audio` is empty for every technique. There is no narration yet.
+
 ## Where data lives
 
-- Vows, notes and reviews stay on the device unless the person signs in. There are no analytics. A backup is text that the person copies and keeps.
-- An account is optional: an emailed code, no password. Signing in keeps a copy of the vows in Supabase and merges it with the person's other devices. Database rules let each account reach only its own rows (`supabase/migrations`, tested in `tests/database.test.ts`). People can delete the account and its copy on the account page.
+- Vows, notes, journal pages and reviews stay on the device unless the person signs in. There are no analytics. A backup is text that the person copies and keeps.
+- An account is optional: an emailed code, no password. Signing in keeps a copy of the vows and journal in Supabase and merges it with the person's other devices. Database rules let each account reach only its own rows (`supabase/migrations`, tested in `tests/database.test.ts`). People can delete the account and its copy on the account page.
 - Card and UPI details are entered with Razorpay, Apple or Google. This app never receives them.
 - On the web the app keeps a signed pass after a payment. The server checks it with Razorpay, so an edited or refunded pass stops working. The server stores nothing.
 
@@ -38,7 +44,7 @@ Set these in the hosting settings. Never commit them.
 
 Accounts stay hidden until `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key, never the secret or service key) are set for the web and phone builds. In the Supabase project:
 
-1. Apply the migration in `supabase/migrations`.
+1. Apply the migrations in `supabase/migrations`.
 2. Put `{{ .Token }}` in the Magic Link and Confirm Signup email templates, so that people receive a code.
 3. Connect your own email sender. The built-in one only writes to your own team, twice an hour.
 4. Turn on CAPTCHA protection only together with support for it in the app, which does not exist yet. Until then, keep the email rate limits low.
@@ -49,4 +55,4 @@ Accounts stay hidden until `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_
 - Run the app on real Android and iOS devices.
 - Add a rate limit on `/api/*` in the hosting firewall.
 - Set the business details above, and have a lawyer review the policies in `src/legal.ts`. `npm run build` publishes them at `/privacy`, `/terms`, `/refunds` and `/contact`. Give those links to Razorpay, Apple and Google, and put the terms and privacy links in the App Store description.
-- Have someone knowledgeable in the tradition review the mantras and stories in `src/content.ts`.
+- Have someone knowledgeable in the tradition review the mantras, stories and readings in `src/content.ts` and the practices in `src/techniques.ts`.
