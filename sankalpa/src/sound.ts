@@ -1,4 +1,4 @@
-// The chant and the music behind the practices. All of it is made by scripts/sound.py. Nothing is recorded, and nothing plays in the background.
+// The chant and the music behind the practices. All of it is made by scripts/sound.py. The microphone is never used, and nothing plays in the background.
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';

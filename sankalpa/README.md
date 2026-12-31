@@ -19,7 +19,7 @@ npm test
 - The library ships inside the app today. Because it is plain data, it can later be served from a content database, so that new techniques arrive without an app release. Sequence: add storage, check each entry on arrival, and keep the built-in copy for offline use.
 - A technique with a `plan` runs over days (7, 21, 30 or 90) or over parts of one day (369). `standOf` in `src/logic.ts` works out what comes next from the journal, so a missed day never resets it.
 - There is no narration yet; `audio` is empty for every technique.
-- `src/sound.ts` plays the Aum chant, tanpura, flute music and bell in `assets/sound/`. `python3 scripts/sound.py assets/sound` makes them (needs numpy and ffmpeg). They are synthesised, so they need no licence. A recorded chant can replace a file under the same name.
+- `src/sound.ts` plays the Aum chant, flute music, strings and closing notes in `assets/sound/`. `python3 scripts/sound.py assets/sound` makes them from a sampled instrument library; the script lists what it needs, and `assets/sound/CREDITS.txt` holds the licence. A recorded chant can replace a file under the same name.
 
 ## Where data lives
 

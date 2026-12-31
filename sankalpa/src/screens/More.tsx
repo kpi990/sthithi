@@ -167,7 +167,7 @@ export function Settings({ go }: { go: Go }) {
       </Card>
       <Card>
       <H2>Sound in practices</H2>
-      <T>A soft Aum chant, tanpura and flute play while you practise.</T>
+      <T>A soft Aum chant, flute and strings play while you practise.</T>
       <Choice label="Sound in practices" value={!s.quiet} onChange={(v) => set((x) => ({ ...x, quiet: !v }))} options={[{ v: true, t: 'On' }, { v: false, t: 'Off' }]} />
       </Card>
       <Card>
