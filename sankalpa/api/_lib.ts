@@ -20,7 +20,7 @@ export async function createOrder(plan: unknown) {
   if (typeof plan !== 'string' || !Object.hasOwn(PLANS, plan)) throw new Fail(400, 'Unknown plan.');
   const p = PLANS[plan as PlanId];
   env('PASS_SECRET'); // never take money we could not turn into a pass
-  const o = await razorpay('orders', { amount: p.paise, currency: 'INR', payment: { capture: 'automatic', capture_options: { automatic_expiry_period: 12, manual_expiry_period: 7200, refund_speed: 'normal' } }, notes: { app: 'sankalpa', plan: p.id } });
+  const o = await razorpay('orders', { amount: p.paise, currency: 'INR', payment: { capture: 'automatic', capture_options: { automatic_expiry_period: 12, manual_expiry_period: 7200, refund_speed: 'normal' } }, notes: { app: 'aruvia', plan: p.id } });
   return { id: o.id, amount: o.amount, currency: o.currency, key: env('RAZORPAY_KEY_ID') };
 }
 
@@ -31,7 +31,7 @@ async function passFor(paymentId: string, now: number) {
   if (!pay.order_id) throw new Fail(404, 'We could not find that payment.');
   const order = await razorpay(`orders/${pay.order_id}`);
   const plan = Object.hasOwn(PLANS, order.notes?.plan ?? '') ? PLANS[order.notes.plan as PlanId] : null;
-  if (order.notes?.app !== 'sankalpa' || !plan) throw new Fail(404, 'We could not find that payment.');
+  if (order.notes?.app !== 'aruvia' || !plan) throw new Fail(404, 'We could not find that payment.');
   if (pay.status === 'authorized') pay = await razorpay(`payments/${paymentId}/capture`, { amount: pay.amount, currency: pay.currency });
   if (pay.status !== 'captured' || pay.amount !== order.amount || pay.currency !== 'INR') throw new Fail(402, 'This payment has not completed yet.');
   if (pay.amount_refunded > 0) throw new Fail(402, 'This payment was refunded.');

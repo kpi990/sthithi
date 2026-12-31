@@ -1,6 +1,8 @@
-# Sankalpa
+# Aruvia
 
-One React Native (Expo) app for Android, iOS and the web. A person makes a vow, practises it daily for 11, 21 or 41 days, and looks back each week. "Sankalpa", the prices and the bundle ID `app.sankalpa.vow` are provisional.
+Every day begins within. A daily practice for conscious living and personal evolution.
+
+One React Native (Expo) app for Android, iOS and the web. A person makes a vow, practises it daily for 11, 21 or 41 days, and looks back each week. That vow is called a sankalpa, and the folder keeps that name. The prices and the bundle ID `app.aruvia.daily` are provisional.
 
 ## Run and test
 

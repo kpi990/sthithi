@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "Sankalpa",
-    "slug": "sankalpa",
+    "name": "Aruvia",
+    "slug": "aruvia",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.sankalpa.vow",
+      "bundleIdentifier": "app.aruvia.daily",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "app.sankalpa.vow",
+      "package": "app.aruvia.daily",
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#B34700",
@@ -30,11 +30,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Sankalpa",
-      "shortName": "Sankalpa",
+      "name": "Aruvia",
+      "shortName": "Aruvia",
       "themeColor": "#B34700",
       "backgroundColor": "#FFF7F0",
-      "lang": "en"
+      "lang": "en",
+      "description": "Every day begins within. A daily practice for conscious living and personal evolution."
     },
     "plugins": [
       "expo-font",

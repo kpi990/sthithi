@@ -79,7 +79,7 @@ const unique = (v: Vow[]) => new Set(v.map((x) => x.id)).size === v.length;
 export function readBackup(raw: string): Vow[] | null {
   try {
     const d = JSON.parse(raw);
-    return d?.app === 'sankalpa' && Array.isArray(d.vows) && d.vows.every(isVow) && unique(d.vows) ? d.vows : null;
+    return d?.app === 'aruvia' && Array.isArray(d.vows) && d.vows.every(isVow) && unique(d.vows) ? d.vows : null;
   } catch { return null; }
 }
 /** Reads what this device saved. `damaged` means something could not be read, so the original must be kept aside. */
@@ -101,4 +101,4 @@ export function readState(raw: string | null): { state: State; damaged: boolean 
     };
   } catch { return { state: EMPTY, damaged: true }; }
 }
-export const writeBackup = (s: State) => JSON.stringify({ app: 'sankalpa', v: 1, vows: s.vows });
+export const writeBackup = (s: State) => JSON.stringify({ app: 'aruvia', v: 1, vows: s.vows });

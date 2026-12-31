@@ -78,7 +78,7 @@ describe('saved data', () => {
     expect(kept(readBackup(raw)![0])).toBe(3);
   });
   it('refuses a broken or foreign backup', () => {
-    const w = (v: unknown) => JSON.stringify({ app: 'sankalpa', v: 1, vows: v });
+    const w = (v: unknown) => JSON.stringify({ app: 'aruvia', v: 1, vows: v });
     for (const bad of ['', 'x', 'null', '{"vows":[]}', w([null]), w([{ ...vow(), pathId: 'zeus' }]), w([{ ...vow(), days: 5000 }]), w([{ ...vow(), log: { soon: {} } }]), w([{ ...vow(), log: { '2026-01-01': { note: {} } } }]), w([vow(), vow()])]) expect(readBackup(bad)).toBeNull();
   });
 });

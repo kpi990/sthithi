@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { Dawn, Emblem, Mala } from '../art';
 import { pathOf } from '../content';
+import { BRAND } from '../legal';
 import { MAX_ACTIVE, dayNumber, hasPlus, kept, logDay, reviewDue } from '../logic';
 import { useStore } from '../store';
 import { Band, Button, Card, H, H2, Small, T, c, f, st } from '../ui';
@@ -11,10 +12,10 @@ export function Welcome({ go }: { go: Go }) {
   const w = Math.min(useWindowDimensions().width - 48, 400);
   return (
     <Band kolam="#B347001F" rows={18} style={{ paddingTop: 26, gap: 14 }}>
-      <T style={{ fontFamily: f.d, fontSize: 21, lineHeight: 30, color: c.saffron, textAlign: 'center' }}>Sankalpa</T>
+      <T style={{ fontFamily: f.d, fontSize: 26, lineHeight: 36, color: c.saffron, textAlign: 'center' }}>{BRAND.name}</T>
       <View style={{ alignItems: 'center' }}><Dawn width={w} /></View>
-      <H style={{ fontSize: 28, lineHeight: 41, textAlign: 'center', marginTop: 4 }}>Make a vow.{'\n'}Live it, a day at a time.</H>
-      <T style={{ textAlign: 'center' }}>Turn a wish into a clear resolve, with a story, a mantra and one small step each day.</T>
+      <H style={{ fontSize: 28, lineHeight: 41, textAlign: 'center', marginTop: 4 }}>{BRAND.tagline}</H>
+      <T style={{ textAlign: 'center' }}>Make a vow and live it a day at a time, with a story, a mantra and one small step.</T>
       <Button label="Make my first sankalpa" onPress={() => go('create')} />
       <Small style={{ textAlign: 'center' }}>No account needed. What you write stays on this device.</Small>
     </Band>
