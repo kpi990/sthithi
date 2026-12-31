@@ -17,7 +17,7 @@ export function PathRow({ id, onPress, locked, selected }: { id: string; onPress
   const p = pathOf(id);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.deity}. ${p.for}${locked ? '. Part of Plus' : ''}`} onPress={onPress}
-      style={({ pressed }) => [st.row, { gap: 16, backgroundColor: c.white, borderRadius: 24, padding: 12, opacity: pressed ? 0.8 : 1, borderWidth: 1.5, borderColor: selected ? c.peacock : c.line }]}>
+      style={({ pressed }) => [st.row, { gap: 16, backgroundColor: c.white, borderRadius: 24, padding: 12, opacity: pressed ? 0.8 : 1, borderWidth: 1.5, borderColor: selected ? c.saffron : c.line }]}>
       <Niche id={id} color={p.field} size={70} />
       <View style={{ flex: 1, gap: 1 }}>
         <T style={{ fontFamily: f.m, fontSize: 14.5, lineHeight: 19, color: p.field }}>{p.deity}</T>
@@ -54,9 +54,9 @@ export function Create({ go, preset }: { go: Go; preset?: string }) {
 
   return (
     <View>
-    <Top title={['What is this vow for?', 'Say your sankalpa', 'Prepare for the hard part', 'Choose your days'][step]} color={step ? p.tint : c.pale} line={`${step ? p.field : c.lotus}2A`}
+    <Top title={['What is this vow for?', 'Say your sankalpa', 'Prepare for the hard part', 'Choose your days'][step]} color={step ? p.tint : c.pale} line={`${step ? p.field : c.saffron}2A`}
       left={<Button kind="plain" label="Back" style={{ paddingHorizontal: 0 }} onPress={() => (step ? setStep(step - 1) : go('today'))} />}
-      right={<View accessible accessibilityLabel={`Step ${step + 1} of 4`} style={{ flexDirection: 'row', gap: 6 }}>{[0, 1, 2, 3].map((i) => <View key={i} style={{ width: i === step ? 26 : 9, height: 9, borderRadius: 5, backgroundColor: i <= step ? c.peacock : c.white }} />)}</View>}
+      right={<View accessible accessibilityLabel={`Step ${step + 1} of 4`} style={{ flexDirection: 'row', gap: 6 }}>{[0, 1, 2, 3].map((i) => <View key={i} style={{ width: i === step ? 26 : 9, height: 9, borderRadius: 5, backgroundColor: i <= step ? c.saffron : c.white }} />)}</View>}
       art={step ? <Niche id={p.id} color={p.field} size={74} /> : null} />
     <Band style={{ paddingTop: 12 }}>
       {step === 0 && <>

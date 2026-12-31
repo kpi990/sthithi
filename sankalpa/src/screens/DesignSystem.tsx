@@ -16,10 +16,10 @@ const Row = ({ children, gap = 24 }: { children: React.ReactNode; gap?: number }
 const lum = (h: string) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
 export const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 const COLORS: [string, string, string, string, string][] = [
-  ['Lotus blush', c.ground, c.ink, 'Page ground', 'The pond at first light'], ['Shell white', c.white, c.ink, 'Cards and fields', 'The conch'],
-  ['Aubergine', c.ink, c.white, 'Text, Plus header', 'The sky before dawn'], ['Peacock', c.peacock, c.white, 'Main actions', 'Krishna’s feather'],
-  ['Deep water', c.night, c.white, 'Daily practice', 'The ocean of milk at night'], ['Marigold', c.gold, c.ink, 'Progress, actions on dark', 'Temple garlands'],
-  ['Lotus', c.lotus, c.white, 'Small accents', 'Lakshmi’s flower'], ['Lotus pale', c.pale, c.ink, 'Page headers', ''], ['Marigold pale', c.goldPale, c.ink, 'Hints and notes', ''], ['Peacock mist', c.mist, c.ink, 'Selected state', ''],
+  ['Dawn', c.ground, c.ink, 'Page ground', 'First light on the water'], ['Shell white', c.white, c.ink, 'Cards and fields', 'The conch'],
+  ['Sandalwood', c.ink, c.white, 'Text', 'Temple wood'], ['Saffron', c.saffron, c.white, 'Main actions', 'The colour of renunciation'],
+  ['Ember', c.night, c.white, 'Daily practice', 'The lamp-lit inner room'], ['Marigold', c.gold, c.ink, 'Progress, actions on dark', 'Temple garlands'],
+  ['Lotus', c.lotus, c.white, 'Small accents', 'Lakshmi’s flower'], ['Apricot', c.pale, c.ink, 'Page headers', ''], ['Marigold pale', c.goldPale, c.ink, 'Hints and notes', ''], ['Saffron mist', c.mist, c.ink, 'Selected state', ''],
 ];
 const MEAN: Record<string, string> = { ganesha: 'Modak, his favourite sweet', hanuman: 'Gada, the mace', dhruva: 'Discus and the pole star', lakshmi: 'Lotus', saraswati: 'Veena', parvati: 'Crescent and lotus', shiva: 'Trident and drum', durga: 'The three eyes' };
 const no = () => {};
@@ -27,17 +27,17 @@ const no = () => {};
 export function DesignSystem() {
   return (
     <View style={{ width: W, backgroundColor: c.ground }}>
-      <View style={{ backgroundColor: c.ink, paddingHorizontal: PAD, paddingTop: 72, paddingBottom: 92, flexDirection: 'row', alignItems: 'center', gap: 60, overflow: 'hidden' }}>
+      <View style={{ backgroundColor: c.saffron, paddingHorizontal: PAD, paddingTop: 72, paddingBottom: 92, flexDirection: 'row', alignItems: 'center', gap: 60, overflow: 'hidden' }}>
         <Kolam color="#FFFFFF14" rows={9} width={W} />
         <View style={{ flex: 1, gap: 14 }}>
-          <H style={{ color: c.white, fontSize: 60, lineHeight: 70 }}>Sankalpa design system</H>
+          <H style={{ color: c.white, fontSize: 54, lineHeight: 70 }}>Sankalpa design system</H>
           <T style={{ color: c.white, fontSize: 20, lineHeight: 30, maxWidth: 640 }}>A temple at dawn, made modern: quiet space, one clear action per screen, and ornament only where it carries meaning.</T>
         </View>
-        <View style={{ flexDirection: 'row', gap: 14 }}>{['ganesha', 'dhruva', 'lakshmi'].map((id) => <Niche key={id} id={id} color={PATHS.find((p) => p.id === id)!.field} size={130} />)}</View>
+        <View style={{ flexDirection: 'row', gap: 14 }}>{['ganesha', 'dhruva', 'lakshmi'].map((id) => <Niche key={id} id={id} color={PATHS.find((p) => p.id === id)!.field} size={130} rim={c.goldPale} />)}</View>
         <Frieze color={c.ground} width={W} />
       </View>
 
-      <Sec title="Colour" note="Blush and white cover most of a screen. Peacock marks what to press. Marigold marks what is kept. The ratio beside each name is text contrast; 4.5 is the usual minimum for body text.">
+      <Sec title="Colour" note="Dawn and white cover most of a screen. Saffron marks what to press. Marigold marks what is kept. The ratio beside each name is text contrast; 4.5 is the usual minimum for body text.">
         <Row gap={16}>
           {COLORS.map(([n, bg, fg, use, from]) => (
             <View key={n} style={{ width: 243, height: 172, borderRadius: 24, backgroundColor: bg, padding: 18, justifyContent: 'space-between', borderWidth: 1, borderColor: c.line }}>
@@ -47,7 +47,7 @@ export function DesignSystem() {
         </Row>
       </Sec>
 
-      <Sec color={c.white} title="The eight paths" note="Every path colour has the same lightness and a similar strength, so any two sit well together. Each deity is shown by a traditional attribute in a temple niche, never by a drawn face.">
+      <Sec color={c.white} title="The eight paths" note="Path colours are close in depth and strength, so any two sit well together. Each deity is shown by a traditional attribute in a temple niche, never by a drawn face.">
         <Row gap={16}>
           {PATHS.map((p) => (
             <View key={p.id} style={{ width: 308, borderRadius: 24, backgroundColor: p.tint, padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
@@ -57,12 +57,12 @@ export function DesignSystem() {
         </Row>
       </Sec>
 
-      <Sec title="Type" note="Tiro Devanagari Sanskrit carries titles, vows and mantras. It was drawn for Sanskrit literature. Anek Devanagari does the reading and the interface. Both cover Latin and Devanagari, so Hindi can follow without new fonts.">
+      <Sec title="Type" note="Yatra One carries titles and vows. Its strokes come from hand-painted Indian railway signs. Tiro Devanagari Sanskrit sets the mantras. Anek Devanagari does the reading and the interface. All three cover Devanagari, so Hindi can follow without new fonts.">
         <View style={{ flexDirection: 'row', gap: 60 }}>
           <View style={{ flex: 1, gap: 16 }}>
-            <View><Small>Title, Tiro 33 / 40</Small><H>Make a vow. Live it, a day at a time.</H></View>
-            <View><Small>Section, Tiro 22 / 29</Small><H2>Before you go on, ask yourself</H2></View>
-            <View><Small>Mantra, Tiro 30 / 48</Small><H style={{ fontSize: 30, lineHeight: 48, color: c.lotus }}>ॐ नमो भगवते वासुदेवाय</H></View>
+            <View><Small>Title, Yatra One 29.5 / 40</Small><H>Make a vow. Live it, a day at a time.</H></View>
+            <View><Small>Section, Yatra One 20 / 29</Small><H2>Before you go on, ask yourself</H2></View>
+            <View><Small>Mantra, Tiro 30 / 48</Small><H style={{ fontFamily: f.s, fontSize: 30, lineHeight: 48, color: c.saffron }}>ॐ नमो भगवते वासुदेवाय</H></View>
           </View>
           <View style={{ flex: 1, gap: 16 }}>
             <View><Small>Body, Anek Regular 17 / 25</Small><T>A sankalpa is a resolve you hold in your heart and act on.</T></View>
@@ -76,8 +76,8 @@ export function DesignSystem() {
       <Sec color={c.white} title="Motifs" note="Each motif has one job. If it has no job on a screen, leave it out.">
         <Row>
           <Card style={{ width: 302 }}><View style={{ height: 210, alignItems: 'center', justifyContent: 'center' }}><Svg width={150} height={180} viewBox="0 0 100 120"><Path d={ARCH} fill={c.pale} /><Path d={ARCH} fill="none" stroke={c.gold} strokeWidth={2} transform="translate(7 9) scale(.86 .925)" /></Svg></View><H2>Temple arch</H2><T>Frames a picture or an emblem. Marks a path you can enter.</T></Card>
-          <Card style={{ width: 302 }}><View style={{ height: 210, borderRadius: 16, overflow: 'hidden', backgroundColor: c.pale }}><Kolam color="#B53D6455" rows={5} width={264} /></View><H2>Kolam</H2><T>The threshold drawing. Faint, behind a page header or a quiet screen, never behind long text.</T></Card>
-          <Card style={{ width: 302 }}><View style={{ height: 210, borderRadius: 16, overflow: 'hidden', backgroundColor: PATHS[4].field }}><Frieze color={c.white} width={264} /></View><H2>Lotus moulding</H2><T>Ends a header and opens the content below it.</T></Card>
+          <Card style={{ width: 302 }}><View style={{ height: 210, borderRadius: 16, overflow: 'hidden', backgroundColor: c.pale }}><Kolam color="#B3470055" rows={5} width={264} /></View><H2>Kolam</H2><T>The threshold drawing. Faint, behind a page header or a quiet screen, never behind long text.</T></Card>
+          <Card style={{ width: 302 }}><View style={{ height: 210, borderRadius: 16, overflow: 'hidden', backgroundColor: c.saffron }}><Frieze color={c.white} width={264} /></View><H2>Lotus moulding</H2><T>Ends a header and opens the content below it.</T></Card>
           <Card style={{ width: 302 }}><View style={{ height: 210, borderRadius: 16, backgroundColor: c.night, alignItems: 'center', justifyContent: 'center' }}><Mala id="lakshmi" done={8} total={11} size={170} /></View><H2>Mala</H2><T>Shows progress: one bead for each day, or for each repetition of the mantra.</T></Card>
         </Row>
       </Sec>
@@ -90,8 +90,8 @@ export function DesignSystem() {
         </View>
         <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
           <Card style={{ flex: 1 }}><H2>Choices</H2><Choice label="Days" value={11} onChange={no} options={[{ v: 11, t: '11 days', sub: 'A first vow' }, { v: 21, t: '21 days', sub: 'Plus' }, { v: 41, t: '41 days', sub: 'Plus' }]} /></Card>
-          <Card style={{ flex: 1 }}><H2>Navigation</H2><View style={{ flexDirection: 'row' }}>{[['today', 'Today'], ['paths', 'Paths'], ['journey', 'Journey'], ['options', 'Settings']].map(([k, l], i) => <View key={k} style={{ flex: 1, alignItems: 'center', gap: 2 }}><View style={{ backgroundColor: i ? c.white : c.mist, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 2 }}><TabIcon name={k} color={i ? c.soft : c.peacock} /></View><T style={{ fontFamily: f.m, fontSize: 13.5, lineHeight: 18, color: i ? c.soft : c.peacock }}>{l}</T></View>)}</View></Card>
-          <Card style={{ flex: 1 }}><H2>Shape and space</H2><View style={[st.row, { justifyContent: 'space-between' }]}>{[['Field', 14], ['Button', 18], ['Card', 24]].map(([l, r]) => <View key={l} style={{ alignItems: 'center', gap: 6 }}><View style={{ width: 92, height: 54, borderRadius: r as number, backgroundColor: c.mist, borderWidth: 1.5, borderColor: c.peacock }} /><Small>{l} {r}</Small></View>)}</View><Small>Screen margin 20. Gap between blocks 16.</Small></Card>
+          <Card style={{ flex: 1 }}><H2>Navigation</H2><View style={{ flexDirection: 'row' }}>{[['today', 'Today'], ['paths', 'Paths'], ['journey', 'Journey'], ['options', 'Settings']].map(([k, l], i) => <View key={k} style={{ flex: 1, alignItems: 'center', gap: 2 }}><View style={{ backgroundColor: i ? c.white : c.mist, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 2 }}><TabIcon name={k} color={i ? c.soft : c.saffron} /></View><T style={{ fontFamily: f.m, fontSize: 13.5, lineHeight: 18, color: i ? c.soft : c.saffron }}>{l}</T></View>)}</View></Card>
+          <Card style={{ flex: 1 }}><H2>Shape and space</H2><View style={[st.row, { justifyContent: 'space-between' }]}>{[['Field', 14], ['Button', 18], ['Card', 24]].map(([l, r]) => <View key={l} style={{ alignItems: 'center', gap: 6 }}><View style={{ width: 92, height: 54, borderRadius: r as number, backgroundColor: c.mist, borderWidth: 1.5, borderColor: c.saffron }} /><Small>{l} {r}</Small></View>)}</View><Small>Screen margin 20. Gap between blocks 16.</Small></Card>
         </View>
       </Sec>
 

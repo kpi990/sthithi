@@ -2,23 +2,23 @@ import React, { useState } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text as RNText, TextInput, TextInputProps, TextProps, View, ViewStyle } from 'react-native';
 import { Frieze, Kolam } from './motifs';
 
-// One light, one depth: every path colour shares the same lightness and strength, so they sit together.
-export const c = { gold: '#F2B04A', ink: '#3A1230', white: '#FFFFFF', ground: '#FCF3F1', peacock: '#0F6464', night: '#0B3B40', lotus: '#B53D64', pale: '#F8E0E3', goldPale: '#FCEBCB', mist: '#DDECE9', line: '#EAD8DB', soft: '#72536A', edge: '#A88A9C' };
-export const f = { r: 'Anek400', m: 'Anek600', b: 'Anek800', d: 'Tiro' };
+// Path colours live in content.ts. They are close in depth so they sit together, and all carry white text.
+export const c = { gold: '#F2B04A', ink: '#3B1A0E', white: '#FFFFFF', ground: '#FFF7F0', saffron: '#B34700', night: '#4A1D08', lotus: '#B53D64', pale: '#FFE4CE', goldPale: '#FDEBC4', mist: '#FFEBDB', line: '#F3DDCB', soft: '#75574A', edge: '#B08F7C' };
+export const f = { r: 'Anek400', m: 'Anek600', b: 'Anek800', d: 'Yatra', s: 'Tiro' };
 
 export const T = ({ style, ...p }: TextProps) => <RNText {...p} style={[{ fontFamily: f.r, fontSize: 17, lineHeight: 25, color: c.ink }, style]} />;
-export const H = ({ style, ...p }: TextProps) => <RNText accessibilityRole="header" {...p} style={[{ fontFamily: f.d, fontSize: 33, lineHeight: 40, color: c.ink }, style]} />;
-export const H2 = ({ style, ...p }: TextProps) => <RNText accessibilityRole="header" {...p} style={[{ fontFamily: f.d, fontSize: 22, lineHeight: 29, color: c.ink }, style]} />;
+export const H = ({ style, ...p }: TextProps) => <RNText accessibilityRole="header" {...p} style={[{ fontFamily: f.d, fontSize: 29.5, lineHeight: 40, color: c.ink }, style]} />;
+export const H2 = ({ style, ...p }: TextProps) => <RNText accessibilityRole="header" {...p} style={[{ fontFamily: f.d, fontSize: 20, lineHeight: 29, color: c.ink }, style]} />;
 export const Small = ({ style, ...p }: TextProps) => <T {...p} style={[{ fontSize: 14.5, lineHeight: 21, color: c.soft }, style]} />;
 
 type B = { label: string; onPress: () => void; kind?: 'main' | 'light' | 'plain'; disabled?: boolean; on?: 'light' | 'dark'; style?: StyleProp<ViewStyle> };
 export function Button({ label, onPress, kind = 'main', disabled, on = 'light', style }: B) {
   const dark = on === 'dark';
-  const bg = kind === 'main' ? (dark ? c.gold : c.peacock) : kind === 'light' ? (dark ? 'rgba(255,255,255,.14)' : c.white) : 'transparent';
-  const fg = kind === 'main' ? (dark ? c.ink : c.white) : dark ? c.white : c.peacock;
+  const bg = kind === 'main' ? (dark ? c.gold : c.saffron) : kind === 'light' ? (dark ? 'rgba(255,255,255,.14)' : c.white) : 'transparent';
+  const fg = kind === 'main' ? (dark ? c.ink : c.white) : dark ? c.white : c.saffron;
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [st.btn, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }, kind === 'light' && !dark && { borderWidth: 1.5, borderColor: c.peacock }, style]}>
+      style={({ pressed }) => [st.btn, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }, kind === 'light' && !dark && { borderWidth: 1.5, borderColor: c.saffron }, style]}>
       <RNText style={{ fontFamily: f.m, fontSize: 17.5, color: fg, textAlign: 'center', textDecorationLine: 'none' }}>{label}</RNText>
     </Pressable>
   );
@@ -30,9 +30,9 @@ export function Field({ label, hint, value, onChangeText, ...p }: TextInputProps
     <View style={{ gap: 5 }}>
       <RNText style={{ fontFamily: f.m, fontSize: 17, lineHeight: 23, color: c.ink }}>{label}</RNText>
       {hint ? <Small>{hint}</Small> : null}
-      <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} multiline maxLength={400} placeholderTextColor="#7E6276"
+      <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} multiline maxLength={400} placeholderTextColor="#7A5F53"
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} {...p}
-        style={[st.input, { borderColor: focus ? c.peacock : c.edge }, p.style]} />
+        style={[st.input, { borderColor: focus ? c.saffron : c.edge }, p.style]} />
     </View>
   );
 }
@@ -44,9 +44,9 @@ export function Choice({ options, value, onChange, label }: { label: string; opt
         const sel = o.v === value;
         return (
           <Pressable key={String(o.v)} accessibilityRole="radio" accessibilityState={{ checked: sel }} aria-checked={sel} onPress={() => onChange(o.v)}
-            style={[st.choice, sel && { backgroundColor: c.mist, borderColor: c.peacock }]}>
-            <RNText style={{ fontFamily: f.m, fontSize: 16, color: sel ? c.peacock : c.ink, textAlign: 'center' }}>{o.t}</RNText>
-            {o.sub ? <RNText style={{ fontFamily: f.r, fontSize: 13.5, color: sel ? c.peacock : c.soft, textAlign: 'center' }}>{o.sub}</RNText> : null}
+            style={[st.choice, sel && { backgroundColor: c.mist, borderColor: c.saffron }]}>
+            <RNText style={{ fontFamily: f.m, fontSize: 16, color: sel ? c.saffron : c.ink, textAlign: 'center' }}>{o.t}</RNText>
+            {o.sub ? <RNText style={{ fontFamily: f.r, fontSize: 13.5, color: sel ? c.saffron : c.soft, textAlign: 'center' }}>{o.sub}</RNText> : null}
           </Pressable>
         );
       })}
@@ -62,7 +62,7 @@ export const Band = ({ color = c.ground, children, style, kolam, frieze, rows }:
   </View>
 );
 /** The top of a page: threshold kolam behind the title, lotus petals where it meets the content. */
-export const Top = ({ title, sub, left, right, color = c.pale, line = '#B53D642E', art }: { title: string; sub?: string; left?: React.ReactNode; right?: React.ReactNode; color?: string; line?: string; art?: React.ReactNode }) => (
+export const Top = ({ title, sub, left, right, color = c.pale, line = '#B347002E', art }: { title: string; sub?: string; left?: React.ReactNode; right?: React.ReactNode; color?: string; line?: string; art?: React.ReactNode }) => (
   <Band color={color} kolam={line} frieze={c.ground} style={{ paddingTop: left ? 8 : 24, gap: 8 }}>
     {left || right ? <View style={[st.row, { justifyContent: 'space-between', minHeight: 48 }]}>{left ?? <View />}{right}</View> : null}
     <View style={[st.row, { gap: 16 }]}><View style={{ flex: 1, gap: 6 }}><H>{title}</H>{sub ? <T>{sub}</T> : null}</View>{art}</View>

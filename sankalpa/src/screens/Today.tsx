@@ -10,10 +10,10 @@ import type { Go } from '../../App';
 export function Welcome({ go }: { go: Go }) {
   const w = Math.min(useWindowDimensions().width - 48, 400);
   return (
-    <Band kolam="#B53D641F" rows={18} style={{ paddingTop: 26, gap: 14 }}>
-      <T style={{ fontFamily: f.d, fontSize: 23, lineHeight: 30, color: c.lotus, textAlign: 'center' }}>Sankalpa</T>
+    <Band kolam="#B347001F" rows={18} style={{ paddingTop: 26, gap: 14 }}>
+      <T style={{ fontFamily: f.d, fontSize: 21, lineHeight: 30, color: c.saffron, textAlign: 'center' }}>Sankalpa</T>
       <View style={{ alignItems: 'center' }}><Dawn width={w} /></View>
-      <H style={{ fontSize: 33, lineHeight: 41, textAlign: 'center', marginTop: 4 }}>Make a vow.{'\n'}Live it, a day at a time.</H>
+      <H style={{ fontSize: 28, lineHeight: 41, textAlign: 'center', marginTop: 4 }}>Make a vow.{'\n'}Live it, a day at a time.</H>
       <T style={{ textAlign: 'center' }}>Turn a wish into a clear resolve, with a story, a mantra and one small step each day.</T>
       <Button label="Make my first sankalpa" onPress={() => go('create')} />
       <Small style={{ textAlign: 'center' }}>No account needed. What you write stays on this device.</Small>
@@ -28,7 +28,7 @@ export function Today({ go }: { go: Go }) {
   const active = s.vows.filter((v) => v.status === 'active');
   if (!s.vows.length) return <Welcome go={go} />;
   if (!vow || vow.status !== 'active') return (
-    <Band kolam="#B53D641F" style={{ paddingTop: 40 }}>
+    <Band kolam="#B347001F" style={{ paddingTop: 40 }}>
       <H>Ready for your next vow?</H>
       <T>Your finished vows are kept in Journey.</T>
       {active.map((v) => <Button key={v.id} kind="light" label={v.statement} onPress={() => set((x) => ({ ...x, activeId: v.id }))} />)}
@@ -40,7 +40,7 @@ export function Today({ go }: { go: Go }) {
   const mark = (acted: boolean) => { set((x) => logDay(x, vow.id, today, { acted })); setSmaller(!acted); };
   return (
     <View style={{ flexGrow: 1, backgroundColor: c.ground }}>
-      <Band color={p.field} rows={12} kolam="#FFFFFF1C" frieze={c.ground} style={{ alignItems: 'center', gap: 12, paddingTop: 18 }}>
+      <Band color={c.saffron} rows={12} kolam="#FFFFFF1C" frieze={c.ground} style={{ alignItems: 'center', gap: 12, paddingTop: 18 }}>
         {active.length > 1 ? (
           <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
             {active.map((v) => (
@@ -50,7 +50,7 @@ export function Today({ go }: { go: Go }) {
           </View>) : null}
         <Mala id={p.id} done={kept(vow)} total={vow.days} size={Math.min(width * 0.68, 290)} />
         <T style={{ color: c.white, fontFamily: f.m }}>{d.practiced ? `Day ${n} of ${vow.days} is kept` : `Day ${n} of ${vow.days}`}</T>
-        <H style={{ color: c.white, textAlign: 'center', fontSize: vow.statement.length > 90 ? 23 : 27, lineHeight: vow.statement.length > 90 ? 30 : 35 }}>{vow.statement}</H>
+        <H style={{ color: c.white, textAlign: 'center', fontSize: vow.statement.length > 90 ? 20.5 : 24, lineHeight: vow.statement.length > 90 ? 30 : 35 }}>{vow.statement}</H>
         {reviewDue(vow)
           ? <Button on="dark" style={{ alignSelf: 'stretch' }} label={kept(vow) >= vow.days ? 'Complete your vow' : 'Look back on your week'} onPress={() => go('review')} />
           : d.practiced ? null : <Button on="dark" style={{ alignSelf: 'stretch' }} label={midway ? 'Continue today’s practice' : 'Begin today’s practice'} onPress={() => go('practice')} />}
@@ -67,7 +67,7 @@ export function Today({ go }: { go: Go }) {
               {d.acted === undefined ? <Button style={{ flex: 1 }} kind="light" label="Not today" onPress={() => mark(false)} /> : null}
             </View>
           : d.acted
-            ? <View style={[st.row, { justifyContent: 'space-between' }]}><T style={{ fontFamily: f.m, color: c.peacock, flex: 1 }}>Done. This is the part that moves things.</T><Button kind="plain" label="Undo" onPress={() => mark(false)} /></View>
+            ? <View style={[st.row, { justifyContent: 'space-between' }]}><T style={{ fontFamily: f.m, color: c.saffron, flex: 1 }}>Done. This is the part that moves things.</T><Button kind="plain" label="Undo" onPress={() => mark(false)} /></View>
             : <View style={{ gap: 10 }}><T>That is all right. Would a smaller step be easier to keep?</T><View style={{ flexDirection: 'row', gap: 10 }}><Button style={{ flex: 1 }} label="Make it smaller" onPress={() => go('adjust')} /><Button style={{ flex: 1 }} kind="light" label="Keep it" onPress={() => setSmaller(false)} /></View></View>}
         </Card>
         <Card style={{ gap: 4 }}>

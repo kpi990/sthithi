@@ -41,10 +41,10 @@ export function PathPage({ go, id }: { go: Go; id: string }) {
         <H2>{p.story.title}</H2>
         {lines.map((x) => <T key={x} style={{ fontSize: 18, lineHeight: 27 }}>{x}</T>)}
         {locked ? null : <>
-          <T style={{ fontFamily: f.m, fontSize: 19, lineHeight: 27, color: c.lotus }}>{p.story.lesson}</T>
+          <T style={{ fontFamily: f.m, fontSize: 19, lineHeight: 27, color: c.saffron }}>{p.story.lesson}</T>
           <Small>{p.story.source}</Small>
           <View style={{ backgroundColor: c.night, borderRadius: 24, padding: 20, gap: 6 }}>
-            <T style={{ color: c.gold, fontFamily: f.d, fontSize: 28, lineHeight: 44 }}>{p.mantra.script}</T>
+            <T style={{ color: c.gold, fontFamily: f.s, fontSize: 28, lineHeight: 44 }}>{p.mantra.script}</T>
             <T style={{ color: c.white, fontFamily: f.m }}>{p.mantra.roman}</T>
             <T style={{ color: c.white }}>{p.mantra.say}</T>
             <T style={{ color: c.white }}>{p.mantra.meaning}</T>
@@ -70,10 +70,10 @@ export function Plus({ go }: { go: Go }) {
   const plus = hasPlus(s);
   return (
     <View style={{ flexGrow: 1, backgroundColor: c.ground }}>
-      <Band color={c.ink} kolam="#FFFFFF14" frieze={c.ground} style={{ paddingTop: 8, gap: 12 }}>
+      <Band color={c.saffron} kolam="#FFFFFF14" frieze={c.ground} style={{ paddingTop: 8, gap: 12 }}>
         <Button on="dark" kind="plain" label="Close" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => go('today')} />
         <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
-          {PATHS.filter((p) => !p.free).map((p) => <Niche key={p.id} id={p.id} color={p.field} size={60} />)}
+          {PATHS.filter((p) => !p.free).map((p) => <Niche key={p.id} id={p.id} color={p.field} size={60} rim={c.goldPale} />)}
         </View>
         <H style={{ color: c.white, textAlign: 'center' }}>{plus ? 'Plus is open' : 'Go deeper with Plus'}</H>
       </Band>
@@ -91,9 +91,9 @@ export function Plus({ go }: { go: Go }) {
             <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
               {offers.map((o) => {
                 const sel = o.id === pick;
-                return <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ checked: sel }} aria-checked={sel} onPress={() => setPick(o.id)} style={[st.row, { justifyContent: 'space-between', borderRadius: 24, padding: 18, borderWidth: 2, borderColor: sel ? c.peacock : c.line, backgroundColor: sel ? c.mist : c.white }]}>
+                return <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ checked: sel }} aria-checked={sel} onPress={() => setPick(o.id)} style={[st.row, { justifyContent: 'space-between', borderRadius: 24, padding: 18, borderWidth: 2, borderColor: sel ? c.saffron : c.line, backgroundColor: sel ? c.mist : c.white }]}>
                   <View><T style={{ fontFamily: f.m, color: c.ink }}>{o.name}</T><T style={{ fontSize: 15, color: c.soft }}>{o.note}</T></View>
-                  <T style={{ fontFamily: f.b, fontSize: 28, lineHeight: 34, color: sel ? c.peacock : c.ink }}>{o.price}</T>
+                  <T style={{ fontFamily: f.b, fontSize: 28, lineHeight: 34, color: sel ? c.saffron : c.ink }}>{o.price}</T>
                 </Pressable>;
               })}
             </View>

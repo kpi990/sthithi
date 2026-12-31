@@ -1,4 +1,4 @@
-import { Anek400, Anek600, Anek800, Tiro } from './src/fonts';
+import { Anek400, Anek600, Anek800, Tiro, Yatra } from './src/fonts';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -60,7 +60,7 @@ function Shell() {
     practice: <Practice key={vow?.id} go={go} />, review: <Review go={go} />, adjust: <Review key="adjust" adjust go={go} />, journey: <Journey go={go} />,
     paths: <Paths go={go} />, path: <PathPage go={go} id={route.arg!} />, plus: <Plus go={go} />, options: <Settings go={go} />,
   }[route.to];
-  const top = dark ? c.night : route.to === 'plus' ? c.ink : route.to === 'today' && !s.vows.length ? c.ground : route.to === 'path' ? PATHS.find((p) => p.id === route.arg)!.field : route.to === 'today' && vow?.status === 'active' ? PATHS.find((p) => p.id === vow.pathId)!.field : c.pale;
+  const top = dark ? c.night : route.to === 'plus' || (route.to === 'today' && vow?.status === 'active') ? c.saffron : route.to === 'today' && !s.vows.length ? c.ground : route.to === 'path' ? PATHS.find((p) => p.id === route.arg)!.field : c.pale;
 
   return (
     <View style={{ flex: 1, backgroundColor: top }}>
@@ -78,8 +78,8 @@ function Shell() {
             {TABS.map((t) => {
               const on = route.to === t.to || (t.to === 'paths' && route.to === 'path');
               return <Pressable key={t.to} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} onPress={() => go(t.to)} style={{ flex: 1, minHeight: 66, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                <View style={{ backgroundColor: on ? c.mist : c.white, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 2 }}><TabIcon name={t.to} color={on ? c.peacock : c.soft} /></View>
-                <Text style={{ fontFamily: f.m, fontSize: 13.5, lineHeight: 18, color: on ? c.peacock : c.soft }}>{t.label}</Text>
+                <View style={{ backgroundColor: on ? c.mist : c.white, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 2 }}><TabIcon name={t.to} color={on ? c.saffron : c.soft} /></View>
+                <Text style={{ fontFamily: f.m, fontSize: 13.5, lineHeight: 18, color: on ? c.saffron : c.soft }}>{t.label}</Text>
               </Pressable>;
             })}
           </View>
@@ -92,7 +92,7 @@ function Shell() {
 const Sheet: React.ComponentType | null = process.env.EXPO_PUBLIC_DESIGN === '1' ? require('./src/screens/DesignSystem').DesignSystem : null;
 
 export default function App() {
-  const [loaded, failed] = useFonts({ Anek400, Anek600, Anek800, Tiro });
+  const [loaded, failed] = useFonts({ Anek400, Anek600, Anek800, Tiro, Yatra });
   const wait = <View style={{ flex: 1, backgroundColor: c.ground }} />;
   // If a font cannot load, the system font takes over and the app still opens.
   if (!loaded && !failed) return wait;

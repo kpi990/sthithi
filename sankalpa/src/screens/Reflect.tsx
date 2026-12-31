@@ -29,7 +29,7 @@ export function Review({ go, adjust }: { go: Go; adjust?: boolean }) {
   };
   return (
     <View style={{ flexGrow: 1, backgroundColor: c.ground }}>
-      {end ? <Band color={p.field} kolam="#FFFFFF1C" frieze={c.ground} style={{ alignItems: 'center' }}>
+      {end ? <Band color={c.saffron} kolam="#FFFFFF1C" frieze={c.ground} style={{ alignItems: 'center' }}>
         <Mala id={p.id} done={vow.days} total={vow.days} size={240} />
         <H style={{ color: c.white, textAlign: 'center' }}>You kept all {vow.days} days</H>
         <T style={{ color: c.white, textAlign: 'center' }}>Offer thanks to whoever helped you, seen and unseen.</T>

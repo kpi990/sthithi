@@ -1,147 +1,243 @@
-import React from 'react';
-import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Line, Path as P, Rect, Stop } from 'react-native-svg';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, View } from 'react-native';
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path as P, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { c } from './ui';
 
-const Y = '#F2B04A', D = '#C47A2C', W = '#FFFFFF', K = '#3A1230', L = '#F0AABD', R = '#C0504A', G1 = '#4BA295';
-const petal = (a: number, len: number, w: number, fill: string, key: string) => (
-  <P key={key} d={`M0 0 C ${-w} ${-len * 0.4} ${-w * 0.7} ${-len * 0.8} 0 ${-len} C ${w * 0.7} ${-len * 0.8} ${w} ${-len * 0.4} 0 0Z`} fill={fill} transform={`rotate(${a})`} />
+const gold = 'url(#gold)', pearl = 'url(#pearl)', rose = 'url(#rose)', wine = 'url(#wine)', wood = 'url(#wood)';
+const LINE = '#FFDF9E', BROWN = '#7A3A12', K = '#3B1A0E';
+const quiet = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const;
+const n1 = (x: number) => Math.round(x * 10) / 10;
+
+/** Soft light and shade shared by every drawing, so they all look lit by the same lamp. */
+const Shades = () => (
+  <Defs>
+    <LinearGradient id="gold" x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor="#FFE7AE" /><Stop offset="0.5" stopColor="#F5B955" /><Stop offset="1" stopColor="#D07F28" /></LinearGradient>
+    <LinearGradient id="pearl" x1="0" y1="0" x2="0.3" y2="1"><Stop offset="0" stopColor="#FFFFFF" /><Stop offset="1" stopColor="#FFDDBB" /></LinearGradient>
+    <LinearGradient id="rose" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFD9D2" /><Stop offset="1" stopColor="#E97F7C" /></LinearGradient>
+    <LinearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#F2958A" /><Stop offset="1" stopColor="#B8405A" /></LinearGradient>
+    <LinearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#E29A4E" /><Stop offset="1" stopColor="#8F4A1B" /></LinearGradient>
+    <RadialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><Stop offset="0" stopColor="#FFE6A8" stopOpacity="0.85" /><Stop offset="0.45" stopColor="#FFC069" stopOpacity="0.32" /><Stop offset="1" stopColor="#FFB04D" stopOpacity="0" /></RadialGradient>
+  </Defs>
+);
+
+/** A ring of `n` petals from radius `a` to `b`, drawn as one path around 0,0. */
+const ring = (n: number, a: number, b: number, w: number, turn = 0) => Array.from({ length: n }, (_, i) => {
+  const t = ((i + turn) / n) * Math.PI * 2 - Math.PI / 2, h = b - a, q = (d: number, r: number) => `${n1(Math.cos(t + d) * r)} ${n1(Math.sin(t + d) * r)}`;
+  return `M${q(0, a)}C${q(-w, a + h * 0.3)} ${q(-w * 0.8, a + h * 0.72)} ${q(0, b)}C${q(w * 0.8, a + h * 0.72)} ${q(w, a + h * 0.3)} ${q(0, a)}Z`;
+}).join('');
+const dots = (n: number, r: number, s: number, turn = 0) => Array.from({ length: n }, (_, i) => {
+  const t = ((i + turn) / n) * Math.PI * 2 - Math.PI / 2;
+  return `M${n1(Math.cos(t) * r - s)} ${n1(Math.sin(t) * r)}a${s} ${s} 0 1 0 ${s * 2} 0a${s} ${s} 0 1 0 ${-s * 2} 0`;
+}).join('');
+
+const petal = (a: number, len: number, w: number, fill: string) => (
+  <P key={`${a}${len}`} d={`M0 0C${-w} ${n1(-len * 0.35)} ${n1(-w * 0.85)} ${n1(-len * 0.72)} 0 ${-len}C${n1(w * 0.85)} ${n1(-len * 0.72)} ${w} ${n1(-len * 0.35)} 0 0Z`} fill={fill} stroke="#FFF1E2" strokeOpacity={0.55} strokeWidth={0.7} transform={`rotate(${a})`} />
 );
 const Lotus = () => (
   <G transform="translate(50 74)">
-    {[-78, 78].map((a) => petal(a, 42, 11, '#B8486D', 'a' + a))}
-    {[-52, 52].map((a) => petal(a, 50, 13, '#DB7898', 'b' + a))}
-    {[-27, 27].map((a) => petal(a, 56, 14, L, 'c' + a))}
-    {petal(0, 60, 15, W, 'd')}
-    <Ellipse cx={0} cy={3} rx={30} ry={5} fill={G1} />
+    <Ellipse cx={0} cy={4} rx={44} ry={7} fill="none" stroke={LINE} strokeOpacity={0.45} strokeWidth={1} /><Ellipse cx={0} cy={4} rx={32} ry={4.5} fill={LINE} fillOpacity={0.35} />
+    {[-82, 82, -60, 60].map((a) => petal(a, 46, 12, wine))}
+    {[-38, 38, -16, 16].map((a) => petal(a, 57, 13, wine))}
+    {[-70, 70, -47, 47].map((a) => petal(a, 42, 12, rose))}
+    {[-24, 24, 0].map((a) => petal(a, 53, 14, rose))}
+    {[-34, 34].map((a) => petal(a, 34, 11, pearl))}
+    {petal(0, 38, 13, pearl)}
   </G>
 );
 
 /** Emblems stand in for each deity by a traditional attribute, not by a face. Drawn in a 100 × 100 box. */
 export function EmblemShape({ id }: { id: string }) {
   switch (id) {
-    case 'ganesha': return ( // modak on a leaf
+    case 'ganesha': return ( // modak on a brass plate
       <G>
-        <Ellipse cx={50} cy={83} rx={38} ry={8} fill={G1} />
-        <P d="M50 12 C54 27 84 40 84 64 C84 78 69 84 50 84 C31 84 16 78 16 64 C16 40 46 27 50 12Z" fill={W} />
-        <P d="M50 12 C54 27 84 40 84 64 C84 78 69 84 50 84 C62 72 62 38 50 12Z" fill="#F9DDAA" />
-        {['M50 14 C42 34 27 46 28 78', 'M50 14 C47 38 42 54 43 83', 'M50 14 C54 38 59 54 58 83', 'M50 14 C58 34 73 46 72 78'].map((d) => <P key={d} d={d} stroke={D} strokeWidth={2.4} fill="none" />)}
+        <Ellipse cx={50} cy={84} rx={43} ry={9} fill={gold} /><Ellipse cx={50} cy={81.5} rx={35} ry={5.5} fill={BROWN} fillOpacity={0.35} />
+        <P d="M50 8C53 26 84 38 85 62C86 78 70 85 50 85C30 85 14 78 15 62C16 38 47 26 50 8Z" fill={pearl} />
+        <P d="M50 12C40 34 23 44 25 77M50 12C46 38 38 52 40 84M50 12C54 38 62 52 60 84M50 12C60 34 77 44 75 77" stroke="#E3A05E" strokeWidth={1.8} strokeLinecap="round" fill="none" />
+        <P d="M23 58C24 48 31 42 37 36" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" fill="none" />
       </G>);
     case 'hanuman': return ( // gada
       <G transform="rotate(38 50 50)">
-        <Rect x={46} y={44} width={8} height={48} rx={3} fill={Y} /><Rect x={51} y={44} width={3} height={48} fill={D} />
-        <Circle cx={50} cy={94} r={6} fill={Y} />
-        <Circle cx={50} cy={27} r={23} fill={Y} />
-        <P d="M50 4 A23 23 0 0 1 50 50 C62 38 62 16 50 4Z" fill={D} />
-        <P d="M28 22 H72 M28 32 H72" stroke={K} strokeWidth={2.4} />
-        <P d="M44 5 L50 -6 L56 5Z" fill={Y} /><Rect x={40} y={48} width={20} height={6} rx={3} fill={W} />
+        <Rect x={46} y={46} width={8} height={46} rx={4} fill={gold} /><Circle cx={50} cy={95} r={6} fill={gold} />
+        <Rect x={42} y={62} width={16} height={4} rx={2} fill={pearl} /><Rect x={42} y={80} width={16} height={4} rx={2} fill={pearl} />
+        <P d="M50 -9C55 -3 56 0 54 4H46C44 0 45 -3 50 -9Z" fill={pearl} />
+        <Ellipse cx={50} cy={26} rx={25} ry={23} fill={gold} />
+        <P d="M50 3C36 12 36 40 50 49M50 3C64 12 64 40 50 49M26 20C38 26 62 26 74 20M26 32C38 38 62 38 74 32" stroke={BROWN} strokeOpacity={0.55} strokeWidth={1.8} fill="none" />
+        <P d="M31 21C33 14 37 10 42 8" stroke="#FFF8E6" strokeWidth={3} strokeLinecap="round" fill="none" />
+        <Rect x={38} y={47} width={24} height={6} rx={3} fill={pearl} />
       </G>);
     case 'dhruva': return ( // the pole star inside the discus
-      <G>
-        {Array.from({ length: 24 }, (_, i) => <P key={i} d="M47 6 L50 -1 L53 6Z" fill={Y} transform={`rotate(${i * 15} 50 50)`} />)}
-        <Circle cx={50} cy={50} r={41} fill="none" stroke={Y} strokeWidth={6} />
-        <P d="M50 14 L57 43 L86 50 L57 57 L50 86 L43 57 L14 50 L43 43Z" fill={W} />
-        <P d="M50 14 L50 50 L43 43Z M86 50 L50 50 L57 43Z M50 86 L50 50 L57 57Z M14 50 L50 50 L43 57Z" fill="#BFD4FF" />
+      <G transform="translate(50 50)">
+        <P d={ring(24, 38, 51, 0.12)} fill={gold} /><P d={ring(16, 20, 40, 0.17)} fill={LINE} fillOpacity={0.16} stroke={LINE} strokeOpacity={0.6} strokeWidth={0.7} />
+        <Circle cx={0} cy={0} r={39} fill="none" stroke={gold} strokeWidth={3.5} />
+        <P d="M0 -25C2 -8 8 -2 25 0C8 2 2 8 0 25C-2 8 -8 2 -25 0C-8 -2 -2 -8 0 -25Z" fill={LINE} transform="rotate(45)" />
+        <P d="M0 -37C3 -9 9 -3 37 0C9 3 3 9 0 37C-3 9 -9 3 -37 0C-9 -3 -3 -9 0 -37Z" fill={pearl} /><Circle cx={0} cy={0} r={5} fill="#FFFFFF" />
       </G>);
     case 'saraswati': return ( // veena
       <G transform="rotate(-38 50 50)">
-        <Circle cx={18} cy={62} r={14} fill={D} /><Circle cx={16} cy={60} r={10} fill={Y} />
-        <Rect x={0} y={44} width={92} height={9} rx={4} fill={W} /><Rect x={0} y={50} width={92} height={3} fill="#C9E6E2" />
-        <P d="M58 48 C58 26 98 26 98 48 C98 72 58 72 58 48Z" fill={Y} /><P d="M58 48 C58 72 98 72 98 48Z" fill={D} />
-        <Circle cx={78} cy={48} r={6} fill={K} />
-        {[46, 48.5, 51].map((y) => <Line key={y} x1={4} x2={92} y1={y} y2={y} stroke={K} strokeWidth={0.9} />)}
-        {[20, 28, 36, 44, 52].map((x) => <Rect key={x} x={x} y={42} width={2} height={12} fill={D} />)}
+        <Circle cx={17} cy={63} r={14} fill={wood} /><P d="M8 60C9 55 13 52 17 52" stroke="#FFE7AE" strokeWidth={2.4} strokeLinecap="round" fill="none" />
+        <P d="M-4 41C-10 41 -10 53 -3 53L2 52V43Z" fill={gold} />
+        <Rect x={0} y={43} width={94} height={10} rx={5} fill={pearl} />
+        <P d="M54 48C54 24 101 22 101 48C101 74 54 72 54 48Z" fill={wood} /><P d="M59 48C59 30 96 28 96 48C96 68 59 66 59 48Z" fill={gold} />
+        <P d={dots(12, 13.5, 1.1)} transform="translate(77 48)" fill={BROWN} fillOpacity={0.6} /><Circle cx={77} cy={48} r={6.5} fill={BROWN} />
+        <P d="M4 45.5H92M4 48H92M4 50.5H92" stroke={K} strokeOpacity={0.7} strokeWidth={0.8} />
+        <P d="M20 42V54M28 42V54M36 42V54M44 42V54M52 42V54" stroke={BROWN} strokeWidth={1.8} strokeLinecap="round" />
       </G>);
     case 'parvati': return ( // crescent holding a lotus
       <G>
-        <P d="M12 38 A41 41 0 1 0 88 38 A36 32 0 0 1 12 38Z" fill={Y} />
-        <G transform="translate(20 -2) scale(.6)"><Lotus /></G>
+        <P d="M9 36A42 42 0 1 0 91 36A37 34 0 0 1 9 36Z" fill={gold} /><P d="M15 52C20 72 34 84 50 85" stroke="#FFF5DC" strokeWidth={2.6} strokeLinecap="round" fill="none" />
+        <G transform="translate(18 -6) scale(.64)"><Lotus /></G>
       </G>);
     case 'shiva': return ( // trishula, crescent and damaru
       <G>
-        <Rect x={47} y={26} width={6} height={72} rx={3} fill={Y} />
-        <P d="M50 0 C57 11 56 22 53 34 H47 C44 22 43 11 50 0Z" fill={W} />
-        <P d="M24 8 C16 32 30 46 50 46 C70 46 84 32 76 8 C74 27 66 37 50 37 C34 37 26 27 24 8Z" fill={W} />
-        <P d="M34 56 H66 L54 65 L66 74 H34 L46 65Z" fill={R} /><Rect x={32} y={54} width={36} height={4} rx={2} fill={Y} /><Rect x={32} y={72} width={36} height={4} rx={2} fill={Y} />
+        <Rect x={47} y={30} width={6} height={70} rx={3} fill={gold} />
+        <P d="M50 -4C59 10 57 24 53 38H47C43 24 41 10 50 -4Z" fill={pearl} />
+        <P d="M21 4C27 12 28 18 27 24C29 36 38 41 50 41C62 41 71 36 73 24C72 18 73 12 79 4C87 22 82 36 72 44C66 49 58 50 50 50C42 50 34 49 28 44C18 36 13 22 21 4Z" fill={pearl} />
+        <P d="M33 57C40 62 44 64 47 67C44 70 40 72 33 77H67C60 72 56 70 53 67C56 64 60 62 67 57Z" fill={wine} /><Ellipse cx={50} cy={57} rx={18} ry={3.4} fill={gold} /><Ellipse cx={50} cy={77} rx={18} ry={3.4} fill={gold} />
+        <P d="M53 67C62 66 68 68 71 72" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" fill="none" /><Circle cx={72} cy={73} r={2.4} fill={gold} />
       </G>);
-    case 'durga': return ( // the three eyes
+    case 'durga': return ( // the three eyes, half closed in calm
       <G>
-        <P d="M50 6 C61 18 61 32 50 43 C39 32 39 18 50 6Z" fill={W} /><Circle cx={50} cy={25} r={6} fill={K} />
+        <P d="M50 2C63 15 63 30 50 43C37 30 37 15 50 2Z" fill={pearl} /><Circle cx={50} cy={23} r={6.5} fill={K} /><Circle cx={48.2} cy={20.5} r={1.8} fill="#FFFFFF" />
         {[0, 1].map((m) => (
           <G key={m} transform={m ? 'translate(100 0) scale(-1 1)' : undefined}>
-            <P d="M2 60 C12 44 34 46 46 66 C32 76 12 76 2 60Z" fill={W} /><Circle cx={25} cy={60} r={8.5} fill={K} /><Circle cx={22.5} cy={57} r={2.4} fill={W} />
-            <P d="M0 50 C12 34 34 36 47 56" stroke={Y} strokeWidth={4} fill="none" strokeLinecap="round" />
+            <P d="M0 65C12 55 34 55 47 69C36 79 12 79 0 65Z" fill={pearl} /><P d="M15.5 58.5A9.5 9.5 0 0 0 34.5 60.5C28 57.5 21 57 15.5 58.5Z" fill={K} /><Circle cx={22} cy={61.5} r={1.8} fill="#FFFFFF" />
+            <P d="M-3 65C10 51 36 51 48 69" stroke={K} strokeWidth={2.6} fill="none" strokeLinecap="round" /><P d="M-1 52C11 40 33 41 45 55" stroke={gold} strokeWidth={3.4} fill="none" strokeLinecap="round" />
           </G>))}
-        <Circle cx={50} cy={86} r={5} fill={Y} />
+        <P d={ring(8, 2.5, 8, 0.3)} transform="translate(50 90)" fill={gold} />
       </G>);
     default: return <Lotus />;
   }
 }
 export const Emblem = ({ id, size = 64 }: { id: string; size?: number }) => (
-  <Svg width={size} height={size} viewBox="-6 -8 112 116" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><EmblemShape id={id} /></Svg>
+  <Svg width={size} height={size} viewBox="-6 -8 112 116" {...quiet}><Shades /><EmblemShape id={id} /></Svg>
+);
+
+/** The still mandala: petals inside petals, lightest at the heart. `part` lets the two halves turn against each other. */
+const Rings = ({ part, line = LINE }: { part: 'out' | 'in' | 'halo'; line?: string }) => (
+  <G stroke={line} strokeWidth={0.9}>
+    {part === 'out' ? <>
+      <P d={ring(32, 112, 146, 0.105)} fill={line} fillOpacity={0.05} strokeOpacity={0.32} /><P d={ring(32, 96, 132, 0.12, 0.5)} fill={line} fillOpacity={0.07} strokeOpacity={0.42} />
+      <P d={ring(24, 76, 116, 0.16)} fill={line} fillOpacity={0.08} strokeOpacity={0.5} /><P d={dots(32, 141, 1.3, 0.5)} fill={line} fillOpacity={0.7} strokeOpacity={0} />
+    </> : null}
+    {part === 'in' ? <>
+      <P d={ring(16, 52, 94, 0.25, 0.5)} fill={line} fillOpacity={0.1} strokeOpacity={0.55} /><P d={ring(16, 38, 76, 0.24)} fill={line} fillOpacity={0.12} strokeOpacity={0.6} />
+      <P d={ring(12, 20, 56, 0.34)} fill={line} fillOpacity={0.14} strokeOpacity={0.65} /><P d={dots(16, 84, 1.5)} fill={line} fillOpacity={0.8} strokeOpacity={0} />
+    </> : null}
+    {part === 'halo' ? <><P d={ring(24, 88, 122, 0.15)} fill={line} fillOpacity={0.06} strokeOpacity={0.38} /><P d={ring(24, 70, 104, 0.16, 0.5)} fill={line} fillOpacity={0.08} strokeOpacity={0.45} /></> : null}
+  </G>
+);
+
+/** True when the person's device asks for less movement. */
+export function useStill() {
+  const [still, setStill] = useState(true);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {});
+    const s = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
+    return () => s.remove();
+  }, []);
+  return still;
+}
+/** One very slow turn, about two minutes long. Nothing flashes, and it rests when less movement is asked for. */
+export function Turning({ size, back, children }: { size: number; back?: boolean; children: React.ReactNode }) {
+  const still = useStill(), v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) { v.setValue(0); return; }
+    const a = Animated.loop(Animated.timing(v, { toValue: 1, duration: back ? 150000 : 110000, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }));
+    a.start();
+    return () => a.stop();
+  }, [still, back, v]);
+  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: size, height: size, transform: still ? [] : [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', back ? '-360deg' : '360deg'] }) }] }}>{children}</Animated.View>;
+}
+/** A glowing mandala whose two halves drift in opposite directions. */
+export const Mandala = ({ size }: { size: number }) => (
+  <View pointerEvents="none" style={{ width: size, height: size }}>
+    <Svg width={size} height={size} viewBox="-150 -150 300 300" style={{ position: 'absolute' }} {...quiet}><Shades /><Circle cx={0} cy={0} r={148} fill="url(#glow)" /></Svg>
+    <Turning size={size}><Svg width={size} height={size} viewBox="-150 -150 300 300" {...quiet}><Rings part="out" /></Svg></Turning>
+    <Turning size={size} back><Svg width={size} height={size} viewBox="-150 -150 300 300" {...quiet}><Rings part="in" /></Svg></Turning>
+  </View>
 );
 
 /** A mala of `total` beads with the meru at the foot. Beads fill as the count or the days go by. */
-export function Mala({ done, total, id, size, on = c.gold, off = 'rgba(255,255,255,.28)' }: { done: number; total: number; id: string; size: number; on?: string; off?: string }) {
+export function Mala({ done, total, id, size, on = gold, off = 'rgba(255,255,255,.26)' }: { done: number; total: number; id: string; size: number; on?: string; off?: string }) {
   const r = 132, bead = Math.min(11, (Math.PI * r * 0.86) / total + (total > 60 ? 0.2 : 0));
   return (
-    <Svg width={size} height={size * 1.13} viewBox="0 0 300 340" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Circle cx={150} cy={150} r={r} fill="none" stroke={off} strokeWidth={1.5} />
-      {Array.from({ length: total }, (_, i) => {
-        const a = Math.PI / 2 + 0.16 + ((i + 0.5) / total) * (Math.PI * 2 - 0.32);
-        const now = i === done - 1;
-        return <Circle key={i} cx={150 + r * Math.cos(a)} cy={150 + r * Math.sin(a)} r={now ? bead * 1.35 : bead} fill={i < done ? on : off} />;
-      })}
-      <Circle cx={150} cy={284} r={13} fill={c.lotus} /><Rect x={143} y={296} width={14} height={7} rx={2} fill={on} />
-      <P d="M144 303 L138 334 H162 L156 303Z" fill={c.lotus} /><P d="M150 303 V334 M145 320 L143 334 M155 320 L157 334" stroke="#8E2F52" strokeWidth={1.6} />
-      <G transform="translate(76 76) scale(1.48)"><EmblemShape id={id} /></G>
-    </Svg>
+    <View style={{ width: size, height: size * 1.13 }}>
+      <Turning size={size}><Svg width={size} height={size} viewBox="0 0 300 300" {...quiet}><Shades /><Circle cx={150} cy={150} r={122} fill="url(#glow)" /><G transform="translate(150 150)"><Rings part="halo" /></G></Svg></Turning>
+      <Svg width={size} height={size * 1.13} viewBox="0 0 300 340" {...quiet}>
+        <Shades />
+        <Circle cx={150} cy={150} r={r} fill="none" stroke={off} strokeWidth={1.5} />
+        {Array.from({ length: total }, (_, i) => {
+          const a = Math.PI / 2 + 0.16 + ((i + 0.5) / total) * (Math.PI * 2 - 0.32);
+          const now = i === done - 1;
+          return <Circle key={i} cx={n1(150 + r * Math.cos(a))} cy={n1(150 + r * Math.sin(a))} r={n1(now ? bead * 1.35 : bead)} fill={i < done ? on : off} />;
+        })}
+        <Circle cx={150} cy={284} r={13} fill={gold} /><Rect x={143} y={296} width={14} height={7} rx={2} fill={pearl} />
+        <P d="M144 303C143 316 140 326 137 335H163C160 326 157 316 156 303Z" fill={rose} /><P d="M150 304V334M146 316L143.5 334M154 316L156.5 334" stroke="#C8505F" strokeWidth={1.2} strokeLinecap="round" />
+        <G transform="translate(80 80) scale(1.4)"><EmblemShape id={id} /></G>
+      </Svg>
+    </View>
   );
 }
 
-/** A niche in a temple wall: the cusped arch that holds each path's emblem. */
-export const ARCH = 'M4 120 V52 C4 45 11 45 12 38 C9 29 20 29 22 21 C24 12 36 17 40 10 C44 7 48 6 50 0 C52 6 56 7 60 10 C64 17 76 12 78 21 C80 29 91 29 88 38 C89 45 96 45 96 52 V120Z';
-export const Niche = ({ id, color, size = 72 }: { id: string; color: string; size?: number }) => (
-  <Svg width={size} height={size * 1.2} viewBox="0 0 100 120" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    <P d={ARCH} fill={color} /><P d={ARCH} fill="none" stroke={Y} strokeWidth={2} transform="translate(7 9) scale(.86 .925)" />
-    <G transform="translate(21 41) scale(.58)"><EmblemShape id={id} /></G>
+/** A niche in a temple wall: the cusped arch that holds each path's emblem, lit from within. */
+export const ARCH = 'M4 120V52C4 45 11 45 12 38C9 29 20 29 22 21C24 12 36 17 40 10C44 7 48 6 50 0C52 6 56 7 60 10C64 17 76 12 78 21C80 29 91 29 88 38C89 45 96 45 96 52V120Z';
+export const Niche = ({ id, color, size = 72, rim }: { id: string; color: string; size?: number; rim?: string }) => (
+  <Svg width={size} height={size * 1.2} viewBox="0 0 100 120" {...quiet}>
+    <Shades />
+    <P d={ARCH} fill={color} stroke={rim} strokeWidth={rim ? 3 : 0} />
+    <Circle cx={50} cy={70} r={42} fill="url(#glow)" />
+    <G transform="translate(50 70)" stroke={LINE} strokeWidth={0.6}><P d={ring(16, 28, 41, 0.24)} fill={LINE} fillOpacity={0.1} strokeOpacity={0.6} /></G>
+    <P d={ARCH} fill="none" stroke={gold} strokeWidth={2} transform="translate(7 9) scale(.86 .925)" />
+    <G transform="translate(19 39) scale(.62)"><EmblemShape id={id} /></G>
   </Svg>
 );
 
-/** The opening picture: dawn over the ocean, seen through a temple arch, with a lotus carrying a lamp. */
+/** The opening picture: a mandala sun over still water at dawn, seen through a temple arch, with a lotus carrying a lamp. */
 export const Dawn = ({ width }: { width: number }) => (
-  <Svg width={width} height={Math.round(width * 1.06)} viewBox="0 0 350 371" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+  <Svg width={width} height={Math.round(width * 1.06)} viewBox="0 0 350 371" {...quiet}>
+    <Shades />
     <Defs>
-      <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FBE3BD" /><Stop offset="1" stopColor="#F4B7A3" /></LinearGradient>
-      <LinearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#EE8F66" /><Stop offset="1" stopColor="#D15C78" /></LinearGradient>
-      <LinearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#4BA295" /><Stop offset="1" stopColor="#0F6464" /></LinearGradient>
+      <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#F08A3C" /><Stop offset="0.55" stopColor="#FFC387" /><Stop offset="1" stopColor="#FFE9CC" /></LinearGradient>
+      <LinearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFF6DC" /><Stop offset="1" stopColor="#FFC774" /></LinearGradient>
+      <LinearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFC98F" /><Stop offset="0.35" stopColor="#EE8450" /><Stop offset="1" stopColor="#9C3414" /></LinearGradient>
+      <LinearGradient id="far" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#F3A06E" /><Stop offset="1" stopColor="#FFD9B0" /></LinearGradient>
+      <LinearGradient id="near" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#D9683F" /><Stop offset="1" stopColor="#F9B27F" /></LinearGradient>
       <ClipPath id="arch"><P d={ARCH} transform="scale(3.5 3.0917)" /></ClipPath>
     </Defs>
     <G clipPath="url(#arch)">
-      <Rect x={0} y={0} width={350} height={371} fill="url(#sky)" />
-      <P d={Array.from({ length: 25 }, (_, i) => { const a = (-180 + i * 7.5) * Math.PI / 180, q = 0.016; return `M${175 + 100 * Math.cos(a)} ${234 + 100 * Math.sin(a)}L${175 + 330 * Math.cos(a - q)} ${234 + 330 * Math.sin(a - q)}L${175 + 330 * Math.cos(a + q)} ${234 + 330 * Math.sin(a + q)}Z`; }).join('')} fill="#FDF0D6" />
-      <Circle cx={175} cy={234} r={96} fill="url(#sun)" />
-      <P d="M-10 250 L48 178 L92 214 L128 190 L176 250Z" fill="#D58A78" /><P d="M48 178 L92 214 L80 250 H30Z" fill="#BE6F69" />
-      <P d="M360 250 L306 170 L262 218 L236 204 L190 250Z" fill="#D58A78" /><P d="M306 170 L360 250 H288Z" fill="#BE6F69" />
+      <Rect x={0} y={0} width={350} height={260} fill="url(#sky)" />
+      <G transform="translate(175 168)">
+        <Circle cx={0} cy={0} r={170} fill="url(#glow)" />
+        <G transform="scale(1.08)"><Rings part="out" line="#FFF6DF" /><Rings part="in" line="#FFF6DF" /></G>
+        <Circle cx={0} cy={0} r={56} fill="url(#sun)" />
+      </G>
+      <P d="M-10 246C20 214 44 190 66 188C88 190 104 214 130 222C150 228 164 240 176 246C190 238 206 226 226 220C250 212 266 184 290 182C312 184 332 214 360 246Z" fill="url(#far)" />
+      <P d="M-10 248C10 226 26 212 40 212C62 214 78 238 112 248Z M360 248C344 224 326 206 310 206C288 208 272 236 238 248Z" fill="url(#near)" />
       <Rect x={0} y={246} width={350} height={126} fill="url(#sea)" />
-      {[0, 1, 2, 3].map((r) => <P key={r} d={Array.from({ length: 10 }, (_, i) => `M${i * 44 - 30 + (r % 2) * 22} ${270 + r * 27} q11 -11 22 0 q11 11 22 0`).join(' ')} stroke={r % 2 ? '#F2CE8F' : '#A9D8CF'} strokeWidth={2.2} fill="none" />)}
-      <G transform="translate(80 134) scale(1.9)">
-        <G transform="translate(0 4)"><Lotus /></G>
-        <P d="M35 66 H65 C64 79 57 83 50 83 C43 83 36 79 35 66Z" fill={Y} /><P d="M50 83 C57 83 64 79 65 66 H54 C55 74 53 80 50 83Z" fill={D} />
-        <P d="M50 38 C60 51 58 64 50 66 C42 64 40 51 50 38Z" fill="#FBE3A6" /><P d="M50 49 C55 56 54 63 50 65 C46 63 45 56 50 49Z" fill="#E57A4F" />
+      <G fill="none" stroke="#FFE7BE">
+        {[[62, 6, 0.75], [92, 13, 0.6], [124, 22, 0.48], [158, 33, 0.36], [194, 46, 0.26], [232, 61, 0.18]].map(([x, y, o]) => <Ellipse key={x} cx={175} cy={291} rx={x} ry={y} strokeOpacity={o} strokeWidth={1.8} />)}
+      </G>
+      <Ellipse cx={175} cy={291} rx={110} ry={34} fill="url(#glow)" />
+      <G transform="translate(80 146) scale(1.9)">
+        <Lotus />
+        <Circle cx={50} cy={44} r={26} fill="url(#glow)" />
+        <P d="M36 61H64C63 72 57 76 50 76C43 76 37 72 36 61Z" fill={gold} /><Ellipse cx={50} cy={61} rx={14} ry={2.6} fill={BROWN} />
+        <P d="M50 34C59 46 57 58 50 60.5C43 58 41 46 50 34Z" fill="#FFF3CC" /><P d="M50 45C54.5 51 54 57 50 59.5C46 57 45.5 51 50 45Z" fill="#F28A3A" />
       </G>
     </G>
-    <P d={ARCH} transform="scale(3.5 3.0917)" fill="none" stroke={Y} strokeWidth={1.4} />
+    <P d={ARCH} transform="scale(3.5 3.0917)" fill="none" stroke={gold} strokeWidth={1.6} />
   </Svg>
 );
 
+/** Tab icons: a soft shape behind a clear line, so the picture reads at a glance. */
 export function TabIcon({ name, color }: { name: string; color: string }) {
-  const p = { stroke: color, strokeWidth: 1.9, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  const p = { stroke: color, strokeWidth: 1.7, fill: color, fillOpacity: 0.16, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
-    <Svg width={26} height={26} viewBox="0 0 26 26" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {name === 'today' ? <><P d="M3 14 H23 C22 20 18 22 13 22 C8 22 4 20 3 14Z" {...p} /><P d="M13 3 C16.500 7 16 10.500 13 11 C10 10.500 9.500 7 13 3Z" {...p} /></> : null}
-      {name === 'paths' ? <><P d="M5 23 V12 C5 9 8 9.500 8.500 7 C10 6.500 12 5.500 13 2.500 C14 5.500 16 6.500 17.500 7 C18 9.500 21 9 21 12 V23Z" {...p} /><P d="M10 23 V16 C10 14 12 13.500 13 12 C14 13.500 16 14 16 16 V23" {...p} /></> : null}
-      {name === 'journey' ? <>{Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + 0.35 + (i * (Math.PI * 2 - 0.7)) / 9; return <Circle key={i} cx={13 + 8.6 * Math.cos(a)} cy={11 + 8.6 * Math.sin(a)} r={1.8} fill={color} />; })}<P d="M13 19.500 V24.500 M10.800 24.500 L13 20 L15.200 24.500" {...p} /></> : null}
-      {name === 'options' ? <><P d="M3 8 H12 M19 8 H23 M3 18 H7 M14 18 H23" {...p} /><Circle cx={15.5} cy={8} r={3.2} {...p} /><Circle cx={10.5} cy={18} r={3.2} {...p} /></> : null}
+    <Svg width={26} height={26} viewBox="0 0 26 26" {...quiet}>
+      {name === 'today' ? <><P d="M2.5 14.5C6 16 20 16 23.5 14.5C22.5 20.5 18.5 23 13 23C7.5 23 3.5 20.5 2.5 14.5Z" {...p} /><P d="M13 2.5C17 7 16.5 11 13 12.3C9.5 11 9 7 13 2.5Z" {...p} fillOpacity={0.3} /></> : null}
+      {name === 'paths' ? <><P d="M13 21C8.5 18 8.5 9.5 13 4C17.5 9.5 17.5 18 13 21Z" {...p} fillOpacity={0.3} /><P d="M13 21C7.5 21 4 16.5 4.5 9.5C7 10.3 8.7 11.3 10 12.8M13 21C18.5 21 22 16.5 21.5 9.5C19 10.3 17.3 11.3 16 12.8" {...p} /><P d="M7 23.5H19" {...p} /></> : null}
+      {name === 'journey' ? <><Circle cx={13} cy={10.5} r={3.6} {...p} strokeWidth={1.3} /><P d={dots(11, 8.4, 1.55, 0.5)} transform="translate(13 10.5)" fill={color} /><P d="M13 19.5L10.8 24.5H15.2Z" {...p} /></> : null}
+      {name === 'options' ? <><P d="M3 8H11.5M19.5 8H23M3 18H6.5M14.5 18H23" {...p} /><Circle cx={15.5} cy={8} r={3.6} {...p} /><Circle cx={10.5} cy={18} r={3.6} {...p} /></> : null}
     </Svg>
   );
 }

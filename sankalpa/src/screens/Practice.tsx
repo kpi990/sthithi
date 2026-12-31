@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View, useWindowDimensions } from 'react-native';
-import { Mala, Niche } from '../art';
+import { Animated, Easing, Platform, Pressable, View, useWindowDimensions } from 'react-native';
+import { Mala, Mandala, Niche, useStill } from '../art';
 import { pathOf } from '../content';
 import { dayNumber, logDay, needsSupport } from '../logic';
 import { useStore } from '../store';
@@ -14,10 +14,9 @@ const D = (p: React.ComponentProps<typeof T>) => <T {...p} style={[{ color: c.wh
 
 function Breath({ onDone }: { onDone: () => void }) {
   const [n, setN] = useState(0); // half-breaths completed; six slow breaths
-  const [still, setStill] = useState(false);
+  const still = useStill();
   const scale = useRef(new Animated.Value(0.6)).current;
   const total = 12;
-  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {}); }, []);
   useEffect(() => {
     if (n >= total) return;
     if (!still) Animated.timing(scale, { toValue: n % 2 ? 0.6 : 1, duration: n % 2 ? 5800 : 3900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }).start();
@@ -29,9 +28,10 @@ function Breath({ onDone }: { onDone: () => void }) {
     <>
       <H style={{ color: c.white, textAlign: 'center' }}>Settle</H>
       <D>Sit comfortably, with your back easy and upright.</D>
-      <View style={{ height: 270, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View style={{ position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: c.peacock, transform: [{ scale: still ? 1 : scale }] }} />
-        <T accessibilityLiveRegion="polite" style={{ color: c.white, fontFamily: f.d, fontSize: 28, lineHeight: 36 }}>{over ? 'Good' : n % 2 ? 'Breathe out' : 'Breathe in'}</T>
+      <View style={{ height: 310, alignItems: 'center', justifyContent: 'center' }}>
+        <Animated.View style={{ position: 'absolute', transform: [{ scale: still ? 1 : scale }] }}><Mandala size={310} /></Animated.View>
+        <View style={{ position: 'absolute', width: 164, height: 164, borderRadius: 82, backgroundColor: c.saffron }} />
+        <T accessibilityLiveRegion="polite" style={{ color: c.white, fontFamily: f.d, fontSize: 23, lineHeight: 34 }}>{over ? 'Good' : n % 2 ? 'Breathe out' : 'Breathe in'}</T>
         <D style={{ fontSize: 15.5 }}>{over ? 'Six slow breaths' : `Breath ${Math.floor(n / 2) + 1} of 6`}</D>
       </View>
       <Button on="dark" kind={over ? 'main' : 'light'} label={over ? 'Continue' : 'Skip ahead'} onPress={onDone} />
@@ -71,7 +71,7 @@ export function Practice({ go }: { go: Go }) {
             <H style={{ color: c.white }}>{p.story.title}</H>
             {p.story.parts.map((x) => <T key={x} style={{ color: c.white, fontSize: 18.5, lineHeight: 28 }}>{x}</T>)}
             <T style={{ color: c.gold, fontFamily: f.m, fontSize: 19, lineHeight: 27 }}>{p.story.lesson}</T>
-            <Small style={{ color: '#B9D6D2' }}>{p.story.source}</Small>
+            <Small style={{ color: '#F0CDB4' }}>{p.story.source}</Small>
           </> : <>
             <H style={{ color: c.white, textAlign: 'center' }}>{p.thoughts[(day - 1) % 7]}</H>
             <D>{p.story.lesson}</D>
@@ -89,12 +89,12 @@ export function Practice({ go }: { go: Go }) {
 
         {step === 3 && <>
           <View style={{ gap: 4 }}>
-            <T style={{ color: c.gold, fontFamily: f.d, fontSize: 30, lineHeight: 48, textAlign: 'center' }}>{p.mantra.script}</T>
+            <T style={{ color: c.gold, fontFamily: f.s, fontSize: 30, lineHeight: 48, textAlign: 'center' }}>{p.mantra.script}</T>
             <D style={{ fontFamily: f.m, fontSize: 19 }}>{p.mantra.roman}</D>
           </View>
           <Pressable onPress={count} disabled={full} accessibilityRole="button" accessibilityLabel={full ? 'All repetitions complete' : 'Count one repetition'} accessibilityValue={{ text: `${beads} of ${vow.rounds}` }} style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.88 : 1, paddingVertical: 4 })}>
-            <Mala id={p.id} done={beads} total={vow.rounds} size={Math.min(width - 60, 310)} off="rgba(255,255,255,.2)" />
-            <T style={{ color: c.white, fontFamily: f.b, fontSize: 36, lineHeight: 42 }}>{beads}<T style={{ color: '#B9D6D2', fontSize: 18 }}> of {vow.rounds}</T></T>
+            <Mala id={p.id} done={beads} total={vow.rounds} size={Math.min(width - 60, 310)} />
+            <T style={{ color: c.white, fontFamily: f.b, fontSize: 36, lineHeight: 42 }}>{beads}<T style={{ color: '#F0CDB4', fontSize: 18 }}> of {vow.rounds}</T></T>
             <D>{full ? 'Rest here for a breath' : 'Tap once for each repetition'}</D>
           </Pressable>
           {full ? <Button on="dark" label="Continue" onPress={next} /> : (
