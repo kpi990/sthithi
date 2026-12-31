@@ -1,0 +1,131 @@
+import * as Haptics from 'expo-haptics';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View, useWindowDimensions } from 'react-native';
+import { Emblem, Mala } from '../art';
+import { pathOf } from '../content';
+import { dayNumber, logDay, needsSupport } from '../logic';
+import { useStore } from '../store';
+import { Band, Button, Field, H, H2, Small, T, c, f, st } from '../ui';
+import { Support } from './Create';
+import type { Go } from '../../App';
+
+const tap = (big = false) => { if (Platform.OS !== 'web') (big ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {}); };
+const D = (p: React.ComponentProps<typeof T>) => <T {...p} style={[{ color: c.white, textAlign: 'center' }, p.style]} />;
+
+function Breath({ onDone }: { onDone: () => void }) {
+  const [n, setN] = useState(0); // half-breaths completed; six slow breaths
+  const [still, setStill] = useState(false);
+  const scale = useRef(new Animated.Value(0.6)).current;
+  const total = 12;
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {}); }, []);
+  useEffect(() => {
+    if (n >= total) return;
+    if (!still) Animated.timing(scale, { toValue: n % 2 ? 0.6 : 1, duration: n % 2 ? 5800 : 3900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }).start();
+    const t = setTimeout(() => setN(n + 1), n % 2 ? 6000 : 4000);
+    return () => clearTimeout(t);
+  }, [n, still, scale]);
+  const over = n >= total;
+  return (
+    <>
+      <H style={{ color: c.white, textAlign: 'center' }}>Settle</H>
+      <D>Sit comfortably, with your back easy and upright.</D>
+      <View style={{ height: 270, alignItems: 'center', justifyContent: 'center' }}>
+        <Animated.View style={{ position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: c.peacock, transform: [{ scale: still ? 1 : scale }] }} />
+        <T accessibilityLiveRegion="polite" style={{ color: c.white, fontFamily: f.b, fontSize: 28, lineHeight: 34 }}>{over ? 'Good' : n % 2 ? 'Breathe out' : 'Breathe in'}</T>
+        <D style={{ fontSize: 15.5 }}>{over ? 'Six slow breaths' : `Breath ${Math.floor(n / 2) + 1} of 6`}</D>
+      </View>
+      <Button on="dark" kind={over ? 'main' : 'light'} label={over ? 'Continue' : 'Skip ahead'} onPress={onDone} />
+    </>
+  );
+}
+
+export function Practice({ go }: { go: Go }) {
+  const { s, set, today, vow } = useStore();
+  const width = useWindowDimensions().width;
+  const date = useRef(today).current; // a practice that crosses midnight still counts for the day it began
+  const saved = s.draft && vow && s.draft.vowId === vow.id && s.draft.date === date ? s.draft : null;
+  const [step, setStep] = useState(saved?.step ?? 0), [beads, setBeads] = useState(saved?.beads ?? 0);
+  const [note, setNote] = useState(vow?.log[date]?.note ?? ''), [help, setHelp] = useState(false);
+  const id = vow?.id;
+  useEffect(() => { if (id && step < 5) set((x) => ({ ...x, draft: { vowId: id, date, step, beads } })); }, [id, step, beads, date, set]);
+  if (!vow) return null;
+  const p = pathOf(vow.pathId), day = dayNumber(vow, date), next = () => setStep((x) => x + 1);
+  const full = beads >= vow.rounds;
+  const count = () => { if (full) return; tap(beads + 1 === vow.rounds); setBeads((b) => Math.min(vow.rounds, b + 1)); };
+  const finish = () => { set((x) => ({ ...logDay(x, vow.id, date, { practiced: true, note: note.trim() || undefined }), draft: null })); setStep(5); };
+
+  return (
+    <View style={{ flexGrow: 1, backgroundColor: c.night }}>
+      <Band color={c.night} style={{ gap: 20, paddingTop: 14 }}>
+        {step < 5 ? (
+          <View style={[st.row, { justifyContent: 'space-between' }]}>
+            <Button on="dark" kind="plain" style={{ paddingHorizontal: 0 }} label={step ? 'Back' : 'Close'} onPress={() => (step ? setStep(step - 1) : go('today'))} />
+            <View accessible accessibilityLabel={`Part ${step + 1} of 5`} style={{ flexDirection: 'row', gap: 6 }}>{[0, 1, 2, 3, 4].map((i) => <View key={i} style={{ width: 22, height: 5, borderRadius: 3, backgroundColor: i <= step ? c.gold : 'rgba(255,255,255,.25)' }} />)}</View>
+          </View>) : null}
+
+        {step === 0 && <Breath onDone={next} />}
+
+        {step === 1 && <>
+          <View style={{ alignItems: 'center' }}><Emblem id={p.id} size={130} /></View>
+          {day === 1 ? <>
+            <H style={{ color: c.white }}>{p.story.title}</H>
+            {p.story.parts.map((x) => <T key={x} style={{ color: c.white, fontSize: 18.5, lineHeight: 28 }}>{x}</T>)}
+            <T style={{ color: c.gold, fontFamily: f.m, fontSize: 19, lineHeight: 27 }}>{p.story.lesson}</T>
+            <Small style={{ color: '#B9D6D2' }}>{p.story.source}</Small>
+          </> : <>
+            <H style={{ color: c.white, textAlign: 'center' }}>{p.thoughts[(day - 1) % 7]}</H>
+            <D>{p.story.lesson}</D>
+          </>}
+          <Button on="dark" label="Continue" onPress={next} />
+        </>}
+
+        {step === 2 && <>
+          <D>Say it aloud, or in your heart, three times.</D>
+          <H style={{ color: c.gold, textAlign: 'center', marginVertical: 26 }}>{vow.statement}</H>
+          {vow.sign ? <D>Picture this for a moment: {vow.sign}</D> : <D>Picture one ordinary moment when this is true.</D>}
+          <D>Now remember what may get in the way, and your answer to it: {vow.plan}</D>
+          <Button on="dark" label="I have said it" onPress={next} />
+        </>}
+
+        {step === 3 && <>
+          <View style={{ gap: 4 }}>
+            <T style={{ color: c.gold, fontFamily: f.b, fontSize: 30, lineHeight: 54, textAlign: 'center' }}>{p.mantra.script}</T>
+            <D style={{ fontFamily: f.m, fontSize: 19 }}>{p.mantra.roman}</D>
+          </View>
+          <Pressable onPress={count} disabled={full} accessibilityRole="button" accessibilityLabel={full ? 'All repetitions complete' : 'Count one repetition'} accessibilityValue={{ text: `${beads} of ${vow.rounds}` }} style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.88 : 1, paddingVertical: 4 })}>
+            <Mala id={p.id} done={beads} total={vow.rounds} size={Math.min(width - 60, 310)} off="rgba(255,255,255,.2)" />
+            <T style={{ color: c.white, fontFamily: f.b, fontSize: 36, lineHeight: 42 }}>{beads}<T style={{ color: '#B9D6D2', fontSize: 18 }}> of {vow.rounds}</T></T>
+            <D>{full ? 'Rest here for a breath' : 'Tap once for each repetition'}</D>
+          </Pressable>
+          {full ? <Button on="dark" label="Continue" onPress={next} /> : (
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button on="dark" kind="light" style={{ flex: 1 }} label="Undo one" disabled={!beads} onPress={() => setBeads(Math.max(0, beads - 1))} />
+              <Button on="dark" kind="light" style={{ flex: 1 }} label="I used my mala" onPress={() => setBeads(vow.rounds)} />
+            </View>)}
+          <Button on="dark" kind="plain" label={help ? 'Hide help' : 'How do I say this?'} onPress={() => setHelp(!help)} />
+          {help ? <View style={{ gap: 10 }}>
+            <D style={{ fontFamily: f.m }}>{p.mantra.say}</D>
+            <D>{p.mantra.meaning}</D>
+            <D style={{ fontSize: 15.5 }}>Say it softly or silently, at an easy pace. With beads, many people hold the mala in the right hand, move it with the thumb over the middle finger, and turn back at the large meru bead without crossing it. If your teacher or family does it differently, follow them.</D>
+          </View> : null}
+        </>}
+
+        {step === 4 && <>
+          <H style={{ color: c.white }}>Your step today</H>
+          <View style={{ backgroundColor: c.gold, borderRadius: 20, padding: 18 }}><H2 accessibilityRole="text">{vow.action}</H2></View>
+          <T style={{ color: c.white }}>Decide when and where you will do it. Then write a line, if you like.</T>
+          <View style={{ backgroundColor: c.white, borderRadius: 20, padding: 16 }}><Field label="Today I noticed, or I am grateful for…" value={note} onChangeText={setNote} maxLength={1000} /></View>
+          {needsSupport(note) ? <Support /> : null}
+          <Button on="dark" label="Finish today’s practice" onPress={finish} />
+        </>}
+
+        {step === 5 && <View style={{ alignItems: 'center', gap: 18, paddingTop: 30 }}>
+          <Mala id={p.id} done={day} total={vow.days} size={Math.min(width - 60, 310)} />
+          <H style={{ color: c.white, textAlign: 'center' }}>{day >= vow.days ? 'Every day is kept' : `Day ${day} is kept`}</H>
+          <D>Now go and do your step. Come back and mark it when it is done.</D>
+          <Button on="dark" style={{ alignSelf: 'stretch' }} label="Back to today" onPress={() => go('today')} />
+        </View>}
+      </Band>
+    </View>
+  );
+}
