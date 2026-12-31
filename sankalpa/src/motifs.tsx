@@ -14,7 +14,7 @@ export function Kolam({ color, rows = 7, width: w }: { color: string; rows?: num
   }
   return (
     <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
-      <Svg width={width} height={rows * s} viewBox={`0 0 ${width} ${rows * s}`}><Path d={d} stroke={color} strokeWidth={1.4} fill="none" /><Path d={dots} fill={color} /></Svg>
+      <Svg style={{ flexShrink: 0 }} width={width} height={rows * s} viewBox={`0 0 ${width} ${rows * s}`}><Path d={d} stroke={color} strokeWidth={1.4} fill="none" /><Path d={dots} fill={color} /></Svg>
     </View>
   );
 }

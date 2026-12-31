@@ -2,7 +2,7 @@ import { Anek400, Anek600, Anek800, Tiro, Yatra } from './src/fonts';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { AppState, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { refresh } from './src/billing';
 import { Create } from './src/screens/Create';
@@ -12,8 +12,9 @@ import { Journey, Review } from './src/screens/Reflect';
 import { Today } from './src/screens/Today';
 import { TabIcon } from './src/art';
 import { PATHS } from './src/content';
+import { applyCheck, kept } from './src/logic';
 import { Store, useStore } from './src/store';
-import { c, f } from './src/ui';
+import { Band, Button, H, T, c, f } from './src/ui';
 
 const SCREENS = ['today', 'create', 'practice', 'review', 'adjust', 'journey', 'paths', 'path', 'plus', 'options'] as const;
 export type Screen = (typeof SCREENS)[number];
@@ -27,13 +28,13 @@ const parse = (h: string): Route => {
 };
 
 function Shell() {
-  const { s, set, vow, saveFailed } = useStore();
+  const { s, set, today, vow, saveFailed } = useStore();
   const inset = useSafeAreaInsets();
   const [stack, setStack] = useState<Route[]>([web ? parse(window.location.hash) : { to: 'today' }]);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   let route = stack[stack.length - 1];
   // A link or a stale back step must not open a screen that has nothing to show.
-  if ((['practice', 'review', 'adjust'].includes(route.to) && vow?.status !== 'active') || (route.to === 'path' && !route.arg)) route = { to: 'today' };
+  if ((['practice', 'review', 'adjust'].includes(route.to) && vow?.status !== 'active') || (route.to === 'practice' && vow && kept(vow) >= vow.days && !vow.log[today]?.practiced) || (route.to === 'path' && !route.arg)) route = { to: 'today' };
 
   const go = useCallback<Go>((to, arg) => {
     if (web) { const h = `#${arg ? `${to}-${arg}` : to}`; if (window.location.hash !== h) window.location.hash = h; else setStack([{ to, arg }]); return; }
@@ -50,8 +51,21 @@ function Shell() {
   }, [stack.length]);
   useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [route.to, route.arg]);
 
+  // Check the pass on opening and when the app comes back, so renewals and refunds are noticed.
   const pass = useRef(s.pass);
-  useEffect(() => { refresh(pass.current).then((p) => { if (p !== undefined) set((x) => ({ ...x, pass: p })); }); }, [set]);
+  pass.current = s.pass;
+  useEffect(() => {
+    let last = 0;
+    const check = () => {
+      if (Date.now() - last < 600_000) return;
+      last = Date.now();
+      const was = pass.current;
+      refresh(was).then((p) => set((x) => applyCheck(x, was, p)), () => {});
+    };
+    check();
+    const a = AppState.addEventListener('change', (to) => { if (to === 'active') check(); });
+    return () => a.remove();
+  }, [set]);
 
   const dark = route.to === 'practice';
   const bare = dark || route.to === 'create' || route.to === 'review' || route.to === 'adjust' || (route.to === 'today' && !s.vows.length);
@@ -88,6 +102,12 @@ function Shell() {
   );
 }
 
+const Unreadable = ({ retry, skip }: { retry: () => void; skip: () => void }) => (
+  <View style={{ flex: 1, justifyContent: 'center', backgroundColor: c.ground }}>
+    <Band><H>Your vows could not be opened</H><T>They have not been changed. Try again first. If you continue without them, nothing you write now will be saved.</T><Button label="Try again" onPress={retry} /><Button kind="plain" label="Continue without saving" onPress={skip} /></Band>
+  </View>
+);
+
 // The design reference sheet is only bundled when this flag is set at build time.
 const Sheet: React.ComponentType | null = process.env.EXPO_PUBLIC_DESIGN === '1' ? require('./src/screens/DesignSystem').DesignSystem : null;
 
@@ -97,5 +117,5 @@ export default function App() {
   // If a font cannot load, the system font takes over and the app still opens.
   if (!loaded && !failed) return wait;
   if (Sheet) return <Sheet />;
-  return <SafeAreaProvider><Store fallback={wait}><Shell /></Store></SafeAreaProvider>;
+  return <SafeAreaProvider><Store fallback={wait} unreadable={(retry, skip) => <Unreadable retry={retry} skip={skip} />}><Shell /></Store></SafeAreaProvider>;
 }

@@ -92,7 +92,7 @@ export function Practice({ go }: { go: Go }) {
             <T style={{ color: c.gold, fontFamily: f.s, fontSize: 30, lineHeight: 48, textAlign: 'center' }}>{p.mantra.script}</T>
             <D style={{ fontFamily: f.m, fontSize: 19 }}>{p.mantra.roman}</D>
           </View>
-          <Pressable onPress={count} disabled={full} accessibilityRole="button" accessibilityLabel={full ? 'All repetitions complete' : 'Count one repetition'} accessibilityValue={{ text: `${beads} of ${vow.rounds}` }} style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.88 : 1, paddingVertical: 4 })}>
+          <Pressable onPress={count} disabled={full} accessibilityRole="button" accessibilityLabel={full ? 'All repetitions complete' : `Count one repetition, ${beads} of ${vow.rounds}`} style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.88 : 1, paddingVertical: 4 })}>
             <Mala id={p.id} done={beads} total={vow.rounds} size={Math.min(width - 60, 310)} />
             <T style={{ color: c.white, fontFamily: f.b, fontSize: 36, lineHeight: 42 }}>{beads}<T style={{ color: '#F0CDB4', fontSize: 18 }}> of {vow.rounds}</T></T>
             <D>{full ? 'Rest here for a breath' : 'Tap once for each repetition'}</D>

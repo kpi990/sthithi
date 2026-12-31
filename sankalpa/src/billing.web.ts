@@ -35,8 +35,8 @@ export async function buy(id: PlanId): Promise<Result> {
     const [o] = await Promise.all([post('order', { plan: id }), script()]);
     return await new Promise<Result>((done) => {
       const rz = new (window as any).Razorpay({
-        key: o.key, order_id: o.id, amount: o.amount, currency: o.currency, name: 'Sankalpa', description: `Sankalpa Plus, ${PLANS[id].name.toLowerCase()}`, theme: { color: '#3F0B26' },
-        modal: { ondismiss: () => done({ ok: false, cancelled: true, message: 'Payment cancelled. You have not been charged.' }) },
+        key: o.key, order_id: o.id, amount: o.amount, currency: o.currency, name: 'Sankalpa', description: `Sankalpa Plus, ${PLANS[id].name.toLowerCase()}`, theme: { color: '#B34700' },
+        modal: { ondismiss: () => done({ ok: false, cancelled: true, message: 'The payment window was closed. If money did leave your account, use Restore with the payment ID from your receipt.' }) },
         handler: async (r: any) => {
           try { done({ ok: true, pass: await post('confirm', r) }); }
           catch { done({ ok: false, message: `Your payment went through, but we could not open Plus. Use Restore with payment ID ${r.razorpay_payment_id}.` }); }

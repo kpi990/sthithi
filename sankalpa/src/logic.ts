@@ -62,19 +62,43 @@ export function checkVow(text: string): Hint[] {
 export const needsSupport = (text: string) =>
   /\b(kill(ing)? myself|end(ing)? my life|suicid\w*|want to die|hurt(ing)? myself|harm(ing)? myself|self[- ]harm)\b/i.test(text);
 
+/** The pass check can take a while. Its answer only counts if the pass has not changed in the meantime. */
+export const applyCheck = (s: State, checked: Pass | null, answer: Pass | null | undefined): State =>
+  answer === undefined || s.pass?.ref !== checked?.ref || JSON.stringify(s.pass) === JSON.stringify(answer) ? s : { ...s, pass: answer };
+
 const str = (x: unknown) => typeof x === 'string';
-/** Checks pasted backups before they replace anything. Passes are left out: they are restored by payment. */
-export function readBackup(raw: string): Vow[] | null {
-  try {
-    const d = JSON.parse(raw);
-    if (d?.app !== 'sankalpa' || !Array.isArray(d.vows)) return null;
-    const ok = d.vows.every((v: any) =>
+const isVow = (v: any): v is Vow => !!(
       v && [v.id, v.pathId, v.statement, v.sign, v.obstacle, v.plan, v.action, v.start].every(str) &&
       PATHS.some((p) => p.id === v.pathId) && LENGTHS.includes(v.days) && [27, 54, 108].includes(v.rounds) &&
       ['active', 'complete', 'ended'].includes(v.status) && v.log && typeof v.log === 'object' && !Array.isArray(v.log) &&
       Object.entries(v.log).every(([k, x]: any) => /^\d{4}-\d\d-\d\d$/.test(k) && x && typeof x === 'object' && (x.note === undefined || str(x.note))) &&
       Array.isArray(v.reviews) && v.reviews.every((r: any) => r && str(r.date) && str(r.learned) && Number.isInteger(r.day) && ['closer', 'same', 'further'].includes(r.direction)));
-    return ok ? d.vows : null;
+const unique = (v: Vow[]) => new Set(v.map((x) => x.id)).size === v.length;
+
+/** Checks pasted backups before they replace anything. Passes are left out: they are restored by payment. */
+export function readBackup(raw: string): Vow[] | null {
+  try {
+    const d = JSON.parse(raw);
+    return d?.app === 'sankalpa' && Array.isArray(d.vows) && d.vows.every(isVow) && unique(d.vows) ? d.vows : null;
   } catch { return null; }
+}
+/** Reads what this device saved. `damaged` means something could not be read, so the original must be kept aside. */
+export function readState(raw: string | null): { state: State; damaged: boolean } {
+  if (raw === null) return { state: EMPTY, damaged: false };
+  try {
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.vows)) return { state: EMPTY, damaged: true };
+    const vows = d.vows.filter(isVow);
+    const p = d.pass, f = d.draft;
+    return {
+      damaged: vows.length !== d.vows.length,
+      state: {
+        v: 1, vows, activeId: vows.some((x: Vow) => x.id === d.activeId) ? d.activeId : null,
+        pass: p && Number.isFinite(p.exp) && str(p.ref) && ['web', 'store', 'preview'].includes(p.source) ? p : null,
+        draft: f && str(f.vowId) && str(f.date) && Number.isInteger(f.step) && f.step >= 0 && f.step < 5 && Number.isInteger(f.beads) && f.beads >= 0 ? f : null,
+        reminder: str(d.reminder) ? d.reminder : null,
+      },
+    };
+  } catch { return { state: EMPTY, damaged: true }; }
 }
 export const writeBackup = (s: State) => JSON.stringify({ app: 'sankalpa', v: 1, vows: s.vows });

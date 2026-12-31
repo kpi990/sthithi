@@ -9,7 +9,7 @@ import type { PlanId } from '../plans';
 import { calendarLink, kind, setReminder } from '../reminder';
 import { useStore } from '../store';
 import { Band, Button, Card, Choice, Field, H, H2, Notice, Small, T, Top, c, f, st } from '../ui';
-import { PathRow } from './Create';
+import { PathRow, forgetForm } from './Create';
 import type { Go } from '../../App';
 
 export function Paths({ go }: { go: Go }) {
@@ -154,7 +154,7 @@ export function Settings({ go }: { go: Go }) {
         }} />
       </View> : null}
       <Button kind="plain" label="Erase everything on this device" onPress={() => setOpen(open === 'erase' ? '' : 'erase')} />
-      {open === 'erase' ? <View style={{ gap: 10 }}><T>This removes every vow and note. It cannot be undone. Your Plus pass is kept.</T><Button label="Erase my vows" onPress={() => { setReminder(null).catch(() => {}); set((x) => ({ ...EMPTY, pass: x.pass })); setOpen(''); setMsg('Everything was erased.'); }} /></View> : null}
+      {open === 'erase' ? <View style={{ gap: 10 }}><T>This removes every vow and note. It cannot be undone. Your Plus pass is kept.</T><Button label="Erase my vows" onPress={() => { setReminder(null).catch(() => {}); forgetForm(); set((x) => ({ ...EMPTY, pass: x.pass })); setOpen(''); setMsg('Everything was erased.'); }} /></View> : null}
       </Card>
       <Card>
       <H2>About this practice</H2>

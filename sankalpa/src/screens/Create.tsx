@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Niche } from '../art';
 import { PATHS, pathOf } from '../content';
@@ -29,21 +29,51 @@ export function PathRow({ id, onPress, locked, selected }: { id: string; onPress
   );
 }
 
-export function Create({ go, preset }: { go: Go; preset?: string }) {
+/** Keeps a half-written vow while the person looks at Plus. It lives in memory only. */
+type Form = { pathId: string; step: number; statement: string; sign: string; obstacle: string; plan: string; action: string; days: number; rounds: number };
+let kept: Form | null = null;
+export const forgetForm = () => { kept = null; };
+
+function Full({ go, limit }: { go: Go; limit: boolean }) {
+  return (
+    <View>
+      <Top title={limit ? 'Three vows are under way' : 'You have a vow under way'} left={<Button kind="plain" label="Back" style={{ paddingHorizontal: 0 }} onPress={() => go('today')} />} />
+      <Band style={{ paddingTop: 12 }}>
+        <T>{limit ? 'Three is plenty to keep well. Finish one, or set one down in Journey, before you begin another.' : 'One vow, kept well, is a good way to begin. You can start another when it is complete, or set it down in Journey.'}</T>
+        <Button label="Go to my vow" onPress={() => go('today')} />
+        {limit ? null : <Button kind="light" label="Keep more than one with Plus" onPress={() => go('plus')} />}
+      </Band>
+    </View>
+  );
+}
+
+export function Create(props: { go: Go; preset?: string }) {
+  const { s } = useStore();
+  const room = canCreate(s, 'ganesha', FREE_LENGTH);
+  return room === 'ok' ? <Form {...props} /> : <Full go={props.go} limit={room === 'limit'} />;
+}
+
+function Form({ go, preset }: { go: Go; preset?: string }) {
   const { s, set, today } = useStore();
   const plus = hasPlus(s);
-  const [pathId, setPath] = useState(preset ?? '');
-  const [step, setStep] = useState(preset ? 1 : 0);
-  const [statement, setStatement] = useState(''), [sign, setSign] = useState('');
-  const [obstacle, setObstacle] = useState(''), [plan, setPlan] = useState(''), [action, setAction] = useState('');
-  const [days, setDays] = useState(FREE_LENGTH), [rounds, setRounds] = useState(108);
+  const [was] = useState(() => (kept && (!preset || preset === kept.pathId) ? kept : null));
+  const [pathId, setPath] = useState(was?.pathId ?? preset ?? '');
+  const [step, setStep] = useState(was?.step ?? (preset ? 1 : 0));
+  const [statement, setStatement] = useState(was?.statement ?? ''), [sign, setSign] = useState(was?.sign ?? '');
+  const [obstacle, setObstacle] = useState(was?.obstacle ?? ''), [plan, setPlan] = useState(was?.plan ?? ''), [action, setAction] = useState(was?.action ?? '');
+  const [days, setDays] = useState(was?.days ?? FREE_LENGTH), [rounds, setRounds] = useState(was?.rounds ?? 108);
+  const done = useRef(false);
+  useEffect(() => { if (!done.current) kept = { pathId, step, statement, sign, obstacle, plan, action, days, rounds }; });
   const p = pathOf(pathId);
   const hints = checkVow(statement);
   const support = [statement, sign, obstacle, plan, action].some(needsSupport);
   const ready = [!!pathId, statement.trim().length > 2 && !support, !!(obstacle.trim() && plan.trim() && action.trim()) && !support, true][step];
 
   const finish = () => {
+    if (done.current) return;
     if (canCreate(s, pathId, days) !== 'ok') return go('plus');
+    done.current = true;
+    forgetForm();
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
     set((x) => ({
       ...x, activeId: id, draft: null,

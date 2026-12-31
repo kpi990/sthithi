@@ -9,9 +9,9 @@ const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.fr
 export async function razorpay(path: string, body?: unknown) {
   const auth = Buffer.from(`${env('RAZORPAY_KEY_ID')}:${env('RAZORPAY_KEY_SECRET')}`).toString('base64');
   const r = await fetch(`https://api.razorpay.com/v1/${path}`, {
-    method: body ? 'POST' : 'GET', headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined,
-  });
-  if (r.status === 400 || r.status === 404) throw new Fail(404, 'We could not find that payment.');
+    method: body ? 'POST' : 'GET', headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(10_000),
+  }).catch(() => { throw new Fail(502, 'The payment service did not respond. Please try again.'); });
+  if (!body && (r.status === 400 || r.status === 404)) throw new Fail(404, 'We could not find that payment.');
   if (!r.ok) throw new Fail(502, 'The payment service did not respond. Please try again.');
   return r.json() as Promise<any>;
 }
@@ -19,7 +19,8 @@ export async function razorpay(path: string, body?: unknown) {
 export async function createOrder(plan: unknown) {
   if (typeof plan !== 'string' || !Object.hasOwn(PLANS, plan)) throw new Fail(400, 'Unknown plan.');
   const p = PLANS[plan as PlanId];
-  const o = await razorpay('orders', { amount: p.paise, currency: 'INR', capture: 'automatic', notes: { app: 'sankalpa', plan: p.id } });
+  env('PASS_SECRET'); // never take money we could not turn into a pass
+  const o = await razorpay('orders', { amount: p.paise, currency: 'INR', payment: { capture: 'automatic', capture_options: { automatic_expiry_period: 12, manual_expiry_period: 7200, refund_speed: 'normal' } }, notes: { app: 'sankalpa', plan: p.id } });
   return { id: o.id, amount: o.amount, currency: o.currency, key: env('RAZORPAY_KEY_ID') };
 }
 
