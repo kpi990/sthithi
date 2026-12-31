@@ -1,5 +1,5 @@
 export type Path = {
-  id: string; name: string; deity: string; for: string; free: boolean; field: string;
+  id: string; name: string; deity: string; for: string; free: boolean; field: string; tint: string;
   mantra: { script: string; roman: string; say: string; meaning: string };
   story: { title: string; source: string; parts: string[]; lesson: string };
   thoughts: string[]; // one a day, repeating weekly
@@ -9,7 +9,7 @@ export type Path = {
 
 export const PATHS: Path[] = [
   {
-    id: 'ganesha', name: 'New beginnings', deity: 'Ganesha', for: 'Starting something, or getting unstuck', free: true, field: '#E4572E',
+    id: 'ganesha', name: 'New beginnings', deity: 'Ganesha', for: 'Starting something, or getting unstuck', free: true, field: '#994C24', tint: '#F9E3D8',
     mantra: { script: 'ॐ गं गणपतये नमः', roman: 'Om Gam Ganapataye Namah', say: 'ohm · gum · guh-nuh-puh-tuh-yay · nuh-muh-ha', meaning: 'Salutations to Ganapati, lord of the hosts.' },
     story: {
       title: 'Once around the world', source: 'Shiva Purana, Rudra Samhita, Kumara Khanda. Retellings differ in detail.',
@@ -25,7 +25,7 @@ export const PATHS: Path[] = [
     example: 'I open my home bakery and take my first ten orders by the end of March.', exampleAction: 'Spend 20 minutes on one task for the bakery',
   },
   {
-    id: 'hanuman', name: 'Courage', deity: 'Hanuman', for: 'Doing the thing you are afraid of', free: true, field: '#D7263D',
+    id: 'hanuman', name: 'Courage', deity: 'Hanuman', for: 'Doing the thing you are afraid of', free: true, field: '#9C4741', tint: '#FAE1DE',
     mantra: { script: 'ॐ हनुमते नमः', roman: 'Om Hanumate Namah', say: 'ohm · huh-noo-muh-tay · nuh-muh-ha', meaning: 'Salutations to Hanuman.' },
     story: {
       title: 'The strength he had forgotten', source: 'Valmiki Ramayana, Kishkindha Kanda, sarga 66 onward.',
@@ -41,7 +41,7 @@ export const PATHS: Path[] = [
     example: 'I speak up with one clear idea in every weekly team meeting this month.', exampleAction: 'Write down one point I will say aloud today',
   },
   {
-    id: 'dhruva', name: 'Focus and purpose', deity: 'Vishnu', for: 'Holding steady on one goal', free: true, field: '#1C4E9C',
+    id: 'dhruva', name: 'Focus and purpose', deity: 'Vishnu', for: 'Holding steady on one goal', free: true, field: '#3F63A6', tint: '#DEE8FB',
     mantra: { script: 'ॐ नमो भगवते वासुदेवाय', roman: 'Om Namo Bhagavate Vasudevaya', say: 'ohm · nuh-mo · bhuh-guh-vuh-tay · vaa-soo-day-vaa-yuh', meaning: 'Salutations to the Lord, Vasudeva. This is the mantra Narada gives Dhruva in the story.' },
     story: {
       title: 'The boy who became the pole star', source: 'Bhagavata Purana, Book 4, chapters 8 and 9.',
@@ -57,7 +57,7 @@ export const PATHS: Path[] = [
     example: 'I finish the first draft of my book by 30 April, one page a day.', exampleAction: 'Write one page before opening any messages',
   },
   {
-    id: 'lakshmi', name: 'Prosperity', deity: 'Lakshmi', for: 'Work, income and building a good life', free: false, field: '#E0357A',
+    id: 'lakshmi', name: 'Prosperity', deity: 'Lakshmi', for: 'Work, income and building a good life', free: false, field: '#98455F', tint: '#F9E1E6',
     mantra: { script: 'ॐ श्रीं महालक्ष्म्यै नमः', roman: 'Om Shreem Mahalakshmyai Namah', say: 'ohm · shreem · muh-haa-luck-shm-yai · nuh-muh-ha', meaning: 'Salutations to Mahalakshmi. Shreem is her seed syllable.' },
     story: {
       title: 'What the ocean gave up', source: 'Bhagavata Purana, Book 8, chapters 5 to 8.',
@@ -74,7 +74,7 @@ export const PATHS: Path[] = [
     care: 'Practice supports your effort. It is not financial advice, and it cannot promise income. Avoid risking money because a vow feels strong.',
   },
   {
-    id: 'saraswati', name: 'Learning and craft', deity: 'Saraswati', for: 'Exams, study, music and skill', free: false, field: '#0B7A75',
+    id: 'saraswati', name: 'Learning and craft', deity: 'Saraswati', for: 'Exams, study, music and skill', free: false, field: '#0A746F', tint: '#D4EEED',
     mantra: { script: 'ॐ ऐं सरस्वत्यै नमः', roman: 'Om Aim Saraswatyai Namah', say: 'ohm · aym · suh-rus-wut-yai · nuh-muh-ha', meaning: 'Salutations to Saraswati. Aim is her seed syllable.' },
     story: {
       title: 'Satyakama and the thousand cows', source: 'Chandogya Upanishad 4.4 to 4.9. The story is paired here with Saraswati, goddess of learning.',
@@ -90,7 +90,7 @@ export const PATHS: Path[] = [
     example: 'I complete all twelve physics chapters and three mock tests before 15 May.', exampleAction: 'Study one topic for 40 minutes, then test myself',
   },
   {
-    id: 'parvati', name: 'Love and relationships', deity: 'Parvati and Shiva', for: 'Becoming a good partner, friend or parent', free: false, field: '#C2185B',
+    id: 'parvati', name: 'Love and relationships', deity: 'Parvati and Shiva', for: 'Becoming a good partner, friend or parent', free: false, field: '#8F4879', tint: '#F6E1EE',
     mantra: { script: 'ॐ उमामहेश्वराभ्यां नमः', roman: 'Om Uma Maheshwarabhyam Namah', say: 'ohm · oo-maa · muh-haysh-wuh-raa-bhyaam · nuh-muh-ha', meaning: 'Salutations to Uma and Maheshwara, Parvati and Shiva together.' },
     story: {
       title: 'Parvati’s own work', source: 'Told in the Shiva Purana and in Kalidasa’s Kumarasambhava, canto 5.',
@@ -107,7 +107,7 @@ export const PATHS: Path[] = [
     care: 'Keep the vow about your own conduct. If a relationship makes you feel unsafe, please talk to someone you trust or a local helpline.',
   },
   {
-    id: 'shiva', name: 'Peace and letting go', deity: 'Shiva', for: 'Anger, worry and old hurts', free: false, field: '#35408F',
+    id: 'shiva', name: 'Peace and letting go', deity: 'Shiva', for: 'Anger, worry and old hurts', free: false, field: '#6059A3', tint: '#E6E5FA',
     mantra: { script: 'ॐ नमः शिवाय', roman: 'Om Namah Shivaya', say: 'ohm · nuh-muh-ha · shi-vaa-yuh', meaning: 'Salutations to Shiva, the auspicious one.' },
     story: {
       title: 'The blue throat', source: 'Bhagavata Purana, Book 8, chapter 7.',
@@ -124,7 +124,7 @@ export const PATHS: Path[] = [
     care: 'If worry or low mood is making daily life hard, please also speak to a doctor or counsellor.',
   },
   {
-    id: 'durga', name: 'Inner strength', deity: 'Durga', for: 'Coming through a hard time', free: false, field: '#8E1B3A',
+    id: 'durga', name: 'Inner strength', deity: 'Durga', for: 'Coming through a hard time', free: false, field: '#7C4F92', tint: '#EFE3F5',
     mantra: { script: 'ॐ दुं दुर्गायै नमः', roman: 'Om Dum Durgayai Namah', say: 'ohm · doom · door-gaa-yai · nuh-muh-ha', meaning: 'Salutations to Durga. Dum is her seed syllable.' },
     story: {
       title: 'Made of everyone’s light', source: 'Devi Mahatmya (Markandeya Purana), chapters 2 and 3.',

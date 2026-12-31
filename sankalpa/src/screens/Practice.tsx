@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, View, useWindowDimensions } from 'react-native';
-import { Emblem, Mala } from '../art';
+import { Mala, Niche } from '../art';
 import { pathOf } from '../content';
 import { dayNumber, logDay, needsSupport } from '../logic';
 import { useStore } from '../store';
@@ -31,7 +31,7 @@ function Breath({ onDone }: { onDone: () => void }) {
       <D>Sit comfortably, with your back easy and upright.</D>
       <View style={{ height: 270, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View style={{ position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: c.peacock, transform: [{ scale: still ? 1 : scale }] }} />
-        <T accessibilityLiveRegion="polite" style={{ color: c.white, fontFamily: f.b, fontSize: 28, lineHeight: 34 }}>{over ? 'Good' : n % 2 ? 'Breathe out' : 'Breathe in'}</T>
+        <T accessibilityLiveRegion="polite" style={{ color: c.white, fontFamily: f.d, fontSize: 28, lineHeight: 36 }}>{over ? 'Good' : n % 2 ? 'Breathe out' : 'Breathe in'}</T>
         <D style={{ fontSize: 15.5 }}>{over ? 'Six slow breaths' : `Breath ${Math.floor(n / 2) + 1} of 6`}</D>
       </View>
       <Button on="dark" kind={over ? 'main' : 'light'} label={over ? 'Continue' : 'Skip ahead'} onPress={onDone} />
@@ -56,7 +56,7 @@ export function Practice({ go }: { go: Go }) {
 
   return (
     <View style={{ flexGrow: 1, backgroundColor: c.night }}>
-      <Band color={c.night} style={{ gap: 20, paddingTop: 14 }}>
+      <Band color={c.night} kolam="#FFFFFF12" rows={step === 1 ? 7 : 26} style={{ gap: 20, paddingTop: 14 }}>
         {step < 5 ? (
           <View style={[st.row, { justifyContent: 'space-between' }]}>
             <Button on="dark" kind="plain" style={{ paddingHorizontal: 0 }} label={step ? 'Back' : 'Close'} onPress={() => (step ? setStep(step - 1) : go('today'))} />
@@ -66,7 +66,7 @@ export function Practice({ go }: { go: Go }) {
         {step === 0 && <Breath onDone={next} />}
 
         {step === 1 && <>
-          <View style={{ alignItems: 'center' }}><Emblem id={p.id} size={130} /></View>
+          <View style={{ alignItems: 'center' }}><Niche id={p.id} color={p.field} size={138} /></View>
           {day === 1 ? <>
             <H style={{ color: c.white }}>{p.story.title}</H>
             {p.story.parts.map((x) => <T key={x} style={{ color: c.white, fontSize: 18.5, lineHeight: 28 }}>{x}</T>)}
@@ -89,7 +89,7 @@ export function Practice({ go }: { go: Go }) {
 
         {step === 3 && <>
           <View style={{ gap: 4 }}>
-            <T style={{ color: c.gold, fontFamily: f.b, fontSize: 30, lineHeight: 54, textAlign: 'center' }}>{p.mantra.script}</T>
+            <T style={{ color: c.gold, fontFamily: f.d, fontSize: 30, lineHeight: 48, textAlign: 'center' }}>{p.mantra.script}</T>
             <D style={{ fontFamily: f.m, fontSize: 19 }}>{p.mantra.roman}</D>
           </View>
           <Pressable onPress={count} disabled={full} accessibilityRole="button" accessibilityLabel={full ? 'All repetitions complete' : 'Count one repetition'} accessibilityValue={{ text: `${beads} of ${vow.rounds}` }} style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.88 : 1, paddingVertical: 4 })}>
@@ -112,7 +112,7 @@ export function Practice({ go }: { go: Go }) {
 
         {step === 4 && <>
           <H style={{ color: c.white }}>Your step today</H>
-          <View style={{ backgroundColor: c.gold, borderRadius: 20, padding: 18 }}><H2 accessibilityRole="text">{vow.action}</H2></View>
+          <View style={{ backgroundColor: c.goldPale, borderRadius: 24, padding: 18 }}><H2 accessibilityRole="text">{vow.action}</H2></View>
           <T style={{ color: c.white }}>Decide when and where you will do it. Then write a line, if you like.</T>
           <View style={{ backgroundColor: c.white, borderRadius: 20, padding: 16 }}><Field label="Today I noticed, or I am grateful for…" value={note} onChangeText={setNote} maxLength={1000} /></View>
           {needsSupport(note) ? <Support /> : null}

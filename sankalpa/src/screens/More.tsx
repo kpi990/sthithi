@@ -1,25 +1,26 @@
 import * as Clipboard from 'expo-clipboard';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
-import { Emblem } from '../art';
+import { Emblem, Niche } from '../art';
 import { Offer, buy, channel, loadOffers, restore, terms } from '../billing';
 import { PATHS, pathOf } from '../content';
 import { EMPTY, hasPlus, readBackup, writeBackup } from '../logic';
 import type { PlanId } from '../plans';
 import { calendarLink, kind, setReminder } from '../reminder';
 import { useStore } from '../store';
-import { Band, Button, Choice, Field, H, H2, Notice, Small, T, c, f, st } from '../ui';
+import { Band, Button, Card, Choice, Field, H, H2, Notice, Small, T, Top, c, f, st } from '../ui';
 import { PathRow } from './Create';
 import type { Go } from '../../App';
 
 export function Paths({ go }: { go: Go }) {
   const { s } = useStore();
   return (
-    <Band>
-      <H>Eight paths</H>
-      <T>Each path pairs a story with a mantra and a way of practising.</T>
+    <View>
+    <Top title="Eight paths" sub="Each pairs a story with a mantra and a way of practising." />
+    <Band style={{ paddingTop: 12 }}>
       {PATHS.map((p) => <PathRow key={p.id} id={p.id} locked={!p.free && !hasPlus(s)} onPress={() => go('path', p.id)} />)}
     </Band>
+    </View>
   );
 }
 export function PathPage({ go, id }: { go: Go; id: string }) {
@@ -27,11 +28,11 @@ export function PathPage({ go, id }: { go: Go; id: string }) {
   const p = pathOf(id), locked = !p.free && !hasPlus(s);
   const lines = locked ? p.story.parts.slice(0, 1) : p.story.parts;
   return (
-    <View style={{ flexGrow: 1, backgroundColor: c.white }}>
-      <Band color={p.field} style={{ paddingTop: 10 }}>
+    <View style={{ flexGrow: 1, backgroundColor: c.ground }}>
+      <Band color={p.field} kolam="#FFFFFF1C" frieze={c.ground} style={{ paddingTop: 10 }}>
         <Button on="dark" kind="plain" label="All paths" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => go('paths')} />
         <View style={{ alignItems: 'center', gap: 10 }}>
-          <Emblem id={id} size={170} />
+          <Emblem id={id} size={150} />
           <H style={{ color: c.white, textAlign: 'center' }}>{p.name}</H>
           <T style={{ color: c.white, textAlign: 'center' }}>With {p.deity}</T>
         </View>
@@ -42,8 +43,8 @@ export function PathPage({ go, id }: { go: Go; id: string }) {
         {locked ? null : <>
           <T style={{ fontFamily: f.m, fontSize: 19, lineHeight: 27, color: c.lotus }}>{p.story.lesson}</T>
           <Small>{p.story.source}</Small>
-          <View style={{ backgroundColor: c.night, borderRadius: 20, padding: 20, gap: 6 }}>
-            <T style={{ color: c.gold, fontFamily: f.b, fontSize: 28, lineHeight: 50 }}>{p.mantra.script}</T>
+          <View style={{ backgroundColor: c.night, borderRadius: 24, padding: 20, gap: 6 }}>
+            <T style={{ color: c.gold, fontFamily: f.d, fontSize: 28, lineHeight: 44 }}>{p.mantra.script}</T>
             <T style={{ color: c.white, fontFamily: f.m }}>{p.mantra.roman}</T>
             <T style={{ color: c.white }}>{p.mantra.say}</T>
             <T style={{ color: c.white }}>{p.mantra.meaning}</T>
@@ -68,30 +69,31 @@ export function Plus({ go }: { go: Go }) {
   };
   const plus = hasPlus(s);
   return (
-    <View style={{ flexGrow: 1, backgroundColor: c.gold }}>
-      <Band color={c.gold}>
-        <Button kind="plain" label="Close" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => go('today')} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-          {PATHS.filter((p) => !p.free).map((p) => <View key={p.id} style={{ backgroundColor: p.field, borderRadius: 18, padding: 8 }}><Emblem id={p.id} size={44} /></View>)}
+    <View style={{ flexGrow: 1, backgroundColor: c.ground }}>
+      <Band color={c.ink} kolam="#FFFFFF14" frieze={c.ground} style={{ paddingTop: 8, gap: 12 }}>
+        <Button on="dark" kind="plain" label="Close" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => go('today')} />
+        <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
+          {PATHS.filter((p) => !p.free).map((p) => <Niche key={p.id} id={p.id} color={p.field} size={60} />)}
         </View>
+        <H style={{ color: c.white, textAlign: 'center' }}>{plus ? 'Plus is open' : 'Go deeper with Plus'}</H>
+      </Band>
+      <Band style={{ paddingTop: 12 }}>
         {plus ? <>
-          <H>Plus is open</H>
           <T>All eight paths and longer vows are yours until {new Date(s.pass!.exp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}.</T>
           {s.pass!.source === 'web' ? <T>Your payment ID is {s.pass!.ref}. Keep it to restore Plus on another browser.</T> : null}
           <Button label="Make a sankalpa" onPress={() => go('create')} />
         </> : <>
-          <H>Go deeper with Plus</H>
           <View style={{ gap: 8 }}>
             {['All eight paths, adding prosperity, learning, love, peace and inner strength', 'Vows of 21 and 41 days', 'Up to three vows at a time', 'Every note you have written, not only the last seven'].map((x) => (
-              <View key={x} style={[st.row, { alignItems: 'flex-start' }]}><View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c.lotus, marginTop: 7 }} /><T style={{ flex: 1 }}>{x}</T></View>))}
+              <View key={x} style={[st.row, { alignItems: 'flex-start' }]}><View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c.gold, marginTop: 7 }} /><T style={{ flex: 1 }}>{x}</T></View>))}
           </View>
           {offers === null ? <ActivityIndicator color={c.ink} /> : offers.length === 0 ? <T>Plans could not be loaded. Please try again later.</T> : <>
             <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
               {offers.map((o) => {
                 const sel = o.id === pick;
-                return <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ checked: sel }} aria-checked={sel} onPress={() => setPick(o.id)} style={[st.row, { justifyContent: 'space-between', borderRadius: 18, padding: 16, backgroundColor: sel ? c.ink : c.white }]}>
-                  <View><T style={{ fontFamily: f.m, color: sel ? c.white : c.ink }}>{o.name}</T><T style={{ fontSize: 15, color: sel ? c.white : c.soft }}>{o.note}</T></View>
-                  <T style={{ fontFamily: f.b, fontSize: 28, lineHeight: 34, color: sel ? c.gold : c.ink }}>{o.price}</T>
+                return <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ checked: sel }} aria-checked={sel} onPress={() => setPick(o.id)} style={[st.row, { justifyContent: 'space-between', borderRadius: 24, padding: 18, borderWidth: 2, borderColor: sel ? c.peacock : c.line, backgroundColor: sel ? c.mist : c.white }]}>
+                  <View><T style={{ fontFamily: f.m, color: c.ink }}>{o.name}</T><T style={{ fontSize: 15, color: c.soft }}>{o.note}</T></View>
+                  <T style={{ fontFamily: f.b, fontSize: 28, lineHeight: 34, color: sel ? c.peacock : c.ink }}>{o.price}</T>
                 </Pressable>;
               })}
             </View>
@@ -123,15 +125,21 @@ export function Settings({ go }: { go: Go }) {
     } catch { setMsg('The reminder could not be set. Please try again.'); }
   };
   return (
-    <Band>
-      <H>Settings</H>
+    <View>
+    <Top title="Settings" />
+    <Band style={{ paddingTop: 12 }}>
       {msg ? <Notice>{msg}</Notice> : null}
+      <Card>
       <H2>Daily reminder</H2>
       <Choice label="Reminder time" value={s.reminder} onChange={remind} options={TIMES} />
       {s.reminder && kind === 'calendar' ? <Button kind="light" label="Add to Google Calendar" onPress={() => Linking.openURL(calendarLink(s.reminder!)).catch(() => setMsg('The calendar could not be opened.'))} /> : null}
       {s.reminder ? <Button kind="plain" label="Turn off" onPress={() => remind(null)} /> : null}
+      </Card>
+      <Card>
       <H2>Plus</H2>
       <Button kind="light" label={hasPlus(s) ? 'See my Plus pass' : 'See what Plus adds'} onPress={() => go('plus')} />
+      </Card>
+      <Card>
       <H2>Your words stay with you</H2>
       <T>Your vows and notes are saved on this device only. We never receive them, so we cannot recover them either. Copy a backup before you change phones or clear your browser.</T>
       <Button kind="light" label="Copy a backup" onPress={() => Clipboard.setStringAsync(writeBackup(s)).then(() => setMsg('Backup copied. Paste it somewhere private. It contains your notes.'), () => setMsg('The backup could not be copied.'))} />
@@ -147,10 +155,14 @@ export function Settings({ go }: { go: Go }) {
       </View> : null}
       <Button kind="plain" label="Erase everything on this device" onPress={() => setOpen(open === 'erase' ? '' : 'erase')} />
       {open === 'erase' ? <View style={{ gap: 10 }}><T>This removes every vow and note. It cannot be undone. Your Plus pass is kept.</T><Button label="Erase my vows" onPress={() => { setReminder(null).catch(() => {}); set((x) => ({ ...EMPTY, pass: x.pass })); setOpen(''); setMsg('Everything was erased.'); }} /></View> : null}
+      </Card>
+      <Card>
       <H2>About this practice</H2>
       <T>The stories are short retellings, and each names its source. Traditions differ, and a teacher or elder in yours is a better guide than any app. If you have been given a mantra, use that one.</T>
       <T>Planning for obstacles helps people reach goals by a small to moderate amount, on average, across 21 studies. No practice can promise an outcome, and this one does not replace medical, financial or legal advice.</T>
       <Button kind="plain" label="Read the study" onPress={() => Linking.openURL('https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892').catch(() => {})} />
+      </Card>
     </Band>
+    </View>
   );
 }

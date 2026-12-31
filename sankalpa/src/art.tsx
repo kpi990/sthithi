@@ -1,15 +1,15 @@
 import React from 'react';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Line, Path as P, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Line, Path as P, Rect, Stop } from 'react-native-svg';
 import { c } from './ui';
 
-const Y = '#F8B61C', D = '#C97A06', W = '#FFFFFF', K = '#3F0B26', L = '#FF8DB4', R = '#D7263D', G1 = '#13A08F';
+const Y = '#F2B04A', D = '#C47A2C', W = '#FFFFFF', K = '#3A1230', L = '#F0AABD', R = '#C0504A', G1 = '#4BA295';
 const petal = (a: number, len: number, w: number, fill: string, key: string) => (
   <P key={key} d={`M0 0 C ${-w} ${-len * 0.4} ${-w * 0.7} ${-len * 0.8} 0 ${-len} C ${w * 0.7} ${-len * 0.8} ${w} ${-len * 0.4} 0 0Z`} fill={fill} transform={`rotate(${a})`} />
 );
 const Lotus = () => (
   <G transform="translate(50 74)">
-    {[-78, 78].map((a) => petal(a, 42, 11, '#C72A68', 'a' + a))}
-    {[-52, 52].map((a) => petal(a, 50, 13, '#F0568F', 'b' + a))}
+    {[-78, 78].map((a) => petal(a, 42, 11, '#B8486D', 'a' + a))}
+    {[-52, 52].map((a) => petal(a, 50, 13, '#DB7898', 'b' + a))}
     {[-27, 27].map((a) => petal(a, 56, 14, L, 'c' + a))}
     {petal(0, 60, 15, W, 'd')}
     <Ellipse cx={0} cy={3} rx={30} ry={5} fill={G1} />
@@ -23,7 +23,7 @@ export function EmblemShape({ id }: { id: string }) {
       <G>
         <Ellipse cx={50} cy={83} rx={38} ry={8} fill={G1} />
         <P d="M50 12 C54 27 84 40 84 64 C84 78 69 84 50 84 C31 84 16 78 16 64 C16 40 46 27 50 12Z" fill={W} />
-        <P d="M50 12 C54 27 84 40 84 64 C84 78 69 84 50 84 C62 72 62 38 50 12Z" fill="#FFD98A" />
+        <P d="M50 12 C54 27 84 40 84 64 C84 78 69 84 50 84 C62 72 62 38 50 12Z" fill="#F9DDAA" />
         {['M50 14 C42 34 27 46 28 78', 'M50 14 C47 38 42 54 43 83', 'M50 14 C54 38 59 54 58 83', 'M50 14 C58 34 73 46 72 78'].map((d) => <P key={d} d={d} stroke={D} strokeWidth={2.4} fill="none" />)}
       </G>);
     case 'hanuman': return ( // gada
@@ -92,31 +92,56 @@ export function Mala({ done, total, id, size, on = c.gold, off = 'rgba(255,255,2
         return <Circle key={i} cx={150 + r * Math.cos(a)} cy={150 + r * Math.sin(a)} r={now ? bead * 1.35 : bead} fill={i < done ? on : off} />;
       })}
       <Circle cx={150} cy={284} r={13} fill={c.lotus} /><Rect x={143} y={296} width={14} height={7} rx={2} fill={on} />
-      <P d="M144 303 L138 334 H162 L156 303Z" fill={c.lotus} /><P d="M150 303 V334 M145 320 L143 334 M155 320 L157 334" stroke="#A91754" strokeWidth={1.6} />
+      <P d="M144 303 L138 334 H162 L156 303Z" fill={c.lotus} /><P d="M150 303 V334 M145 320 L143 334 M155 320 L157 334" stroke="#8E2F52" strokeWidth={1.6} />
       <G transform="translate(76 76) scale(1.48)"><EmblemShape id={id} /></G>
     </Svg>
   );
 }
 
-/** The churned ocean under a low sun, with a lotus carrying a lamp: the opening picture. */
-export const Dawn = ({ width }: { width: number }) => (
-  <Svg width={width} height={Math.round(width * 0.86)} viewBox="0 0 400 344" preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    <Defs>
-      <LinearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FF6A3D" /><Stop offset="1" stopColor="#E0357A" /></LinearGradient>
-      <LinearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#0E8A80" /><Stop offset="1" stopColor="#075E5A" /></LinearGradient>
-    </Defs>
-    {Array.from({ length: 25 }, (_, i) => <P key={i} d="M196 -40 L204 -40 L201 170 L199 170Z" fill="#FFD25E" transform={`rotate(${-90 + i * 7.5} 200 206)`} />)}
-    <Circle cx={200} cy={206} r={118} fill="url(#sun)" />
-    <P d="M-10 226 L60 150 L108 190 L150 158 L204 226Z" fill="#F0921A" /><P d="M60 150 L108 190 L92 226 H40Z" fill="#DB7A0E" />
-    <P d="M410 226 L352 140 L300 196 L272 176 L226 226Z" fill="#F0921A" /><P d="M352 140 L410 226 H330Z" fill="#DB7A0E" />
-    <Rect x={0} y={222} width={400} height={122} fill="url(#sea)" />
-    {[0, 1, 2, 3].map((r) => (
-      <P key={r} d={Array.from({ length: 11 }, (_, i) => `M${i * 44 - 30 + (r % 2) * 22} ${246 + r * 27} q11 -13 22 0 q11 13 22 0`).join(' ')} stroke={r % 2 ? '#F8B61C' : '#7FD6C8'} strokeWidth={2.6} fill="none" opacity={0.75} />
-    ))}
-    <G transform="translate(98 106) scale(2.04)">
-      <G transform="translate(0 4)"><Lotus /></G>
-      <P d="M35 66 H65 C64 79 57 83 50 83 C43 83 36 79 35 66Z" fill="#F8B61C" /><P d="M50 83 C57 83 64 79 65 66 H54 C55 74 53 80 50 83Z" fill="#C97A06" />
-      <P d="M50 38 C60 51 58 64 50 66 C42 64 40 51 50 38Z" fill="#FFE07A" /><P d="M50 49 C55 56 54 63 50 65 C46 63 45 56 50 49Z" fill="#FF6A3D" />
-    </G>
+/** A niche in a temple wall: the cusped arch that holds each path's emblem. */
+export const ARCH = 'M4 120 V52 C4 45 11 45 12 38 C9 29 20 29 22 21 C24 12 36 17 40 10 C44 7 48 6 50 0 C52 6 56 7 60 10 C64 17 76 12 78 21 C80 29 91 29 88 38 C89 45 96 45 96 52 V120Z';
+export const Niche = ({ id, color, size = 72 }: { id: string; color: string; size?: number }) => (
+  <Svg width={size} height={size * 1.2} viewBox="0 0 100 120" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <P d={ARCH} fill={color} /><P d={ARCH} fill="none" stroke={Y} strokeWidth={2} transform="translate(7 9) scale(.86 .925)" />
+    <G transform="translate(21 41) scale(.58)"><EmblemShape id={id} /></G>
   </Svg>
 );
+
+/** The opening picture: dawn over the ocean, seen through a temple arch, with a lotus carrying a lamp. */
+export const Dawn = ({ width }: { width: number }) => (
+  <Svg width={width} height={Math.round(width * 1.06)} viewBox="0 0 350 371" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Defs>
+      <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FBE3BD" /><Stop offset="1" stopColor="#F4B7A3" /></LinearGradient>
+      <LinearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#EE8F66" /><Stop offset="1" stopColor="#D15C78" /></LinearGradient>
+      <LinearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#4BA295" /><Stop offset="1" stopColor="#0F6464" /></LinearGradient>
+      <ClipPath id="arch"><P d={ARCH} transform="scale(3.5 3.0917)" /></ClipPath>
+    </Defs>
+    <G clipPath="url(#arch)">
+      <Rect x={0} y={0} width={350} height={371} fill="url(#sky)" />
+      <P d={Array.from({ length: 25 }, (_, i) => { const a = (-180 + i * 7.5) * Math.PI / 180, q = 0.016; return `M${175 + 100 * Math.cos(a)} ${234 + 100 * Math.sin(a)}L${175 + 330 * Math.cos(a - q)} ${234 + 330 * Math.sin(a - q)}L${175 + 330 * Math.cos(a + q)} ${234 + 330 * Math.sin(a + q)}Z`; }).join('')} fill="#FDF0D6" />
+      <Circle cx={175} cy={234} r={96} fill="url(#sun)" />
+      <P d="M-10 250 L48 178 L92 214 L128 190 L176 250Z" fill="#D58A78" /><P d="M48 178 L92 214 L80 250 H30Z" fill="#BE6F69" />
+      <P d="M360 250 L306 170 L262 218 L236 204 L190 250Z" fill="#D58A78" /><P d="M306 170 L360 250 H288Z" fill="#BE6F69" />
+      <Rect x={0} y={246} width={350} height={126} fill="url(#sea)" />
+      {[0, 1, 2, 3].map((r) => <P key={r} d={Array.from({ length: 10 }, (_, i) => `M${i * 44 - 30 + (r % 2) * 22} ${270 + r * 27} q11 -11 22 0 q11 11 22 0`).join(' ')} stroke={r % 2 ? '#F2CE8F' : '#A9D8CF'} strokeWidth={2.2} fill="none" />)}
+      <G transform="translate(80 134) scale(1.9)">
+        <G transform="translate(0 4)"><Lotus /></G>
+        <P d="M35 66 H65 C64 79 57 83 50 83 C43 83 36 79 35 66Z" fill={Y} /><P d="M50 83 C57 83 64 79 65 66 H54 C55 74 53 80 50 83Z" fill={D} />
+        <P d="M50 38 C60 51 58 64 50 66 C42 64 40 51 50 38Z" fill="#FBE3A6" /><P d="M50 49 C55 56 54 63 50 65 C46 63 45 56 50 49Z" fill="#E57A4F" />
+      </G>
+    </G>
+    <P d={ARCH} transform="scale(3.5 3.0917)" fill="none" stroke={Y} strokeWidth={1.4} />
+  </Svg>
+);
+
+export function TabIcon({ name, color }: { name: string; color: string }) {
+  const p = { stroke: color, strokeWidth: 1.9, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  return (
+    <Svg width={26} height={26} viewBox="0 0 26 26" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {name === 'today' ? <><P d="M3 14 H23 C22 20 18 22 13 22 C8 22 4 20 3 14Z" {...p} /><P d="M13 3 C16.500 7 16 10.500 13 11 C10 10.500 9.500 7 13 3Z" {...p} /></> : null}
+      {name === 'paths' ? <><P d="M5 23 V12 C5 9 8 9.500 8.500 7 C10 6.500 12 5.500 13 2.500 C14 5.500 16 6.500 17.500 7 C18 9.500 21 9 21 12 V23Z" {...p} /><P d="M10 23 V16 C10 14 12 13.500 13 12 C14 13.500 16 14 16 16 V23" {...p} /></> : null}
+      {name === 'journey' ? <>{Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + 0.35 + (i * (Math.PI * 2 - 0.7)) / 9; return <Circle key={i} cx={13 + 8.6 * Math.cos(a)} cy={11 + 8.6 * Math.sin(a)} r={1.8} fill={color} />; })}<P d="M13 19.500 V24.500 M10.800 24.500 L13 20 L15.200 24.500" {...p} /></> : null}
+      {name === 'options' ? <><P d="M3 8 H12 M19 8 H23 M3 18 H7 M14 18 H23" {...p} /><Circle cx={15.5} cy={8} r={3.2} {...p} /><Circle cx={10.5} cy={18} r={3.2} {...p} /></> : null}
+    </Svg>
+  );
+}

@@ -1,23 +1,25 @@
 import React, { useState } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text as RNText, TextInput, TextInputProps, TextProps, View, ViewStyle } from 'react-native';
+import { Frieze, Kolam } from './motifs';
 
-export const c = { gold: '#F8B61C', ink: '#3F0B26', white: '#FFFFFF', peacock: '#075E5A', night: '#06312F', lotus: '#E0357A', line: '#E8D9DF', soft: '#7A5568' };
-export const f = { r: 'Anek400', m: 'Anek600', b: 'Anek800' };
+// One light, one depth: every path colour shares the same lightness and strength, so they sit together.
+export const c = { gold: '#F2B04A', ink: '#3A1230', white: '#FFFFFF', ground: '#FCF3F1', peacock: '#0F6464', night: '#0B3B40', lotus: '#B53D64', pale: '#F8E0E3', goldPale: '#FCEBCB', mist: '#DDECE9', line: '#EAD8DB', soft: '#72536A', edge: '#A88A9C' };
+export const f = { r: 'Anek400', m: 'Anek600', b: 'Anek800', d: 'Tiro' };
 
 export const T = ({ style, ...p }: TextProps) => <RNText {...p} style={[{ fontFamily: f.r, fontSize: 17, lineHeight: 25, color: c.ink }, style]} />;
-export const H = ({ style, ...p }: TextProps) => <RNText accessibilityRole="header" {...p} style={[{ fontFamily: f.b, fontSize: 34, lineHeight: 37, color: c.ink }, style]} />;
-export const H2 = ({ style, ...p }: TextProps) => <RNText accessibilityRole="header" {...p} style={[{ fontFamily: f.b, fontSize: 21, lineHeight: 26, color: c.ink }, style]} />;
+export const H = ({ style, ...p }: TextProps) => <RNText accessibilityRole="header" {...p} style={[{ fontFamily: f.d, fontSize: 33, lineHeight: 40, color: c.ink }, style]} />;
+export const H2 = ({ style, ...p }: TextProps) => <RNText accessibilityRole="header" {...p} style={[{ fontFamily: f.d, fontSize: 22, lineHeight: 29, color: c.ink }, style]} />;
 export const Small = ({ style, ...p }: TextProps) => <T {...p} style={[{ fontSize: 14.5, lineHeight: 21, color: c.soft }, style]} />;
 
 type B = { label: string; onPress: () => void; kind?: 'main' | 'light' | 'plain'; disabled?: boolean; on?: 'light' | 'dark'; style?: StyleProp<ViewStyle> };
 export function Button({ label, onPress, kind = 'main', disabled, on = 'light', style }: B) {
   const dark = on === 'dark';
-  const bg = kind === 'main' ? (dark ? c.gold : c.ink) : kind === 'light' ? (dark ? 'rgba(255,255,255,.14)' : c.white) : 'transparent';
-  const fg = kind === 'main' ? (dark ? c.ink : c.white) : dark ? c.white : c.ink;
+  const bg = kind === 'main' ? (dark ? c.gold : c.peacock) : kind === 'light' ? (dark ? 'rgba(255,255,255,.14)' : c.white) : 'transparent';
+  const fg = kind === 'main' ? (dark ? c.ink : c.white) : dark ? c.white : c.peacock;
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [st.btn, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }, kind === 'light' && !dark && { borderWidth: 1.5, borderColor: c.ink }, style]}>
-      <RNText style={{ fontFamily: f.m, fontSize: 17.5, color: fg, textAlign: 'center', textDecorationLine: kind === 'plain' ? 'underline' : 'none' }}>{label}</RNText>
+      style={({ pressed }) => [st.btn, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }, kind === 'light' && !dark && { borderWidth: 1.5, borderColor: c.peacock }, style]}>
+      <RNText style={{ fontFamily: f.m, fontSize: 17.5, color: fg, textAlign: 'center', textDecorationLine: 'none' }}>{label}</RNText>
     </Pressable>
   );
 }
@@ -28,9 +30,9 @@ export function Field({ label, hint, value, onChangeText, ...p }: TextInputProps
     <View style={{ gap: 5 }}>
       <RNText style={{ fontFamily: f.m, fontSize: 17, lineHeight: 23, color: c.ink }}>{label}</RNText>
       {hint ? <Small>{hint}</Small> : null}
-      <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} multiline maxLength={400} placeholderTextColor="#8B6C7B"
+      <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} multiline maxLength={400} placeholderTextColor="#7E6276"
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} {...p}
-        style={[st.input, { borderColor: focus ? c.lotus : '#A98A99' }, p.style]} />
+        style={[st.input, { borderColor: focus ? c.peacock : c.edge }, p.style]} />
     </View>
   );
 }
@@ -42,9 +44,9 @@ export function Choice({ options, value, onChange, label }: { label: string; opt
         const sel = o.v === value;
         return (
           <Pressable key={String(o.v)} accessibilityRole="radio" accessibilityState={{ checked: sel }} aria-checked={sel} onPress={() => onChange(o.v)}
-            style={[st.choice, sel && { backgroundColor: c.ink, borderColor: c.ink }]}>
-            <RNText style={{ fontFamily: f.m, fontSize: 16, color: sel ? c.white : c.ink, textAlign: 'center' }}>{o.t}</RNText>
-            {o.sub ? <RNText style={{ fontFamily: f.r, fontSize: 13.5, color: sel ? c.white : c.soft, textAlign: 'center' }}>{o.sub}</RNText> : null}
+            style={[st.choice, sel && { backgroundColor: c.mist, borderColor: c.peacock }]}>
+            <RNText style={{ fontFamily: f.m, fontSize: 16, color: sel ? c.peacock : c.ink, textAlign: 'center' }}>{o.t}</RNText>
+            {o.sub ? <RNText style={{ fontFamily: f.r, fontSize: 13.5, color: sel ? c.peacock : c.soft, textAlign: 'center' }}>{o.sub}</RNText> : null}
           </Pressable>
         );
       })}
@@ -52,17 +54,29 @@ export function Choice({ options, value, onChange, label }: { label: string; opt
   );
 }
 /** Full-width band: the ground colour reaches the screen edges, the content stays in one readable column. */
-export const Band = ({ color = c.white, children, style }: { color?: string; children: React.ReactNode; style?: StyleProp<ViewStyle> }) => (
-  <View style={{ backgroundColor: color }}><View style={[st.col, style]}>{children}</View></View>
+export const Band = ({ color = c.ground, children, style, kolam, frieze, rows }: { color?: string; children: React.ReactNode; style?: StyleProp<ViewStyle>; kolam?: string; frieze?: string; rows?: number }) => (
+  <View style={{ backgroundColor: color, overflow: 'hidden' }}>
+    {kolam ? <Kolam color={kolam} rows={rows} /> : null}
+    <View style={[st.col, style, frieze ? { paddingBottom: 38 } : null]}>{children}</View>
+    {frieze ? <Frieze color={frieze} /> : null}
+  </View>
 );
+/** The top of a page: threshold kolam behind the title, lotus petals where it meets the content. */
+export const Top = ({ title, sub, left, right, color = c.pale, line = '#B53D642E', art }: { title: string; sub?: string; left?: React.ReactNode; right?: React.ReactNode; color?: string; line?: string; art?: React.ReactNode }) => (
+  <Band color={color} kolam={line} frieze={c.ground} style={{ paddingTop: left ? 8 : 24, gap: 8 }}>
+    {left || right ? <View style={[st.row, { justifyContent: 'space-between', minHeight: 48 }]}>{left ?? <View />}{right}</View> : null}
+    <View style={[st.row, { gap: 16 }]}><View style={{ flex: 1, gap: 6 }}><H>{title}</H>{sub ? <T>{sub}</T> : null}</View>{art}</View>
+  </Band>
+);
+export const Card = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[{ backgroundColor: c.white, borderRadius: 24, borderWidth: 1, borderColor: c.line, padding: 18, gap: 12 }, style]}>{children}</View>;
 export const Notice = ({ children }: { children: React.ReactNode }) => (
-  <View style={{ backgroundColor: '#FFF0C9', borderRadius: 14, padding: 14 }}><T style={{ fontSize: 15.5, lineHeight: 22 }}>{children}</T></View>
+  <View style={{ backgroundColor: c.goldPale, borderRadius: 14, padding: 14 }}><T style={{ fontSize: 15.5, lineHeight: 22 }}>{children}</T></View>
 );
 
 export const st = StyleSheet.create({
   col: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 24, gap: 16 },
-  btn: { minHeight: 54, borderRadius: 27, paddingHorizontal: 22, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
+  btn: { minHeight: 54, borderRadius: 18, paddingHorizontal: 20, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
   input: { fontFamily: f.r, fontSize: 17, lineHeight: 24, color: c.ink, backgroundColor: c.white, borderWidth: 1.5, borderRadius: 14, padding: 13, minHeight: 78, textAlignVertical: 'top' },
-  choice: { flex: 1, minHeight: 54, borderRadius: 14, borderWidth: 1.5, borderColor: '#A98A99', alignItems: 'center', justifyContent: 'center', padding: 8, backgroundColor: c.white },
+  choice: { flex: 1, minHeight: 54, borderRadius: 14, borderWidth: 1.5, borderColor: c.edge, alignItems: 'center', justifyContent: 'center', padding: 8, backgroundColor: c.white },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

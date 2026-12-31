@@ -1,4 +1,4 @@
-import { Anek400, Anek600, Anek800 } from './src/fonts';
+import { Anek400, Anek600, Anek800, Tiro } from './src/fonts';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -10,6 +10,7 @@ import { PathPage, Paths, Plus, Settings } from './src/screens/More';
 import { Practice } from './src/screens/Practice';
 import { Journey, Review } from './src/screens/Reflect';
 import { Today } from './src/screens/Today';
+import { TabIcon } from './src/art';
 import { PATHS } from './src/content';
 import { Store, useStore } from './src/store';
 import { c, f } from './src/ui';
@@ -59,25 +60,26 @@ function Shell() {
     practice: <Practice key={vow?.id} go={go} />, review: <Review go={go} />, adjust: <Review key="adjust" adjust go={go} />, journey: <Journey go={go} />,
     paths: <Paths go={go} />, path: <PathPage go={go} id={route.arg!} />, plus: <Plus go={go} />, options: <Settings go={go} />,
   }[route.to];
-  const top = dark ? c.night : route.to === 'plus' || (route.to === 'today' && !s.vows.length) ? c.gold : route.to === 'path' ? PATHS.find((p) => p.id === route.arg)!.field : route.to === 'today' && vow?.status === 'active' ? PATHS.find((p) => p.id === vow.pathId)!.field : c.white;
+  const top = dark ? c.night : route.to === 'plus' ? c.ink : route.to === 'today' && !s.vows.length ? c.ground : route.to === 'path' ? PATHS.find((p) => p.id === route.arg)!.field : route.to === 'today' && vow?.status === 'active' ? PATHS.find((p) => p.id === vow.pathId)!.field : c.pale;
 
   return (
     <View style={{ flex: 1, backgroundColor: top }}>
-      <StatusBar style={top === c.white || top === c.gold ? 'dark' : 'light'} />
+      <StatusBar style={top === c.pale || top === c.ground ? 'dark' : 'light'} />
       <View style={{ height: inset.top }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: dark ? c.night : c.white }} contentContainerStyle={{ flexGrow: 1 }}>
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: dark ? c.night : c.ground }} contentContainerStyle={{ flexGrow: 1 }}>
           {saveFailed ? <Text accessibilityRole="alert" style={{ fontFamily: f.m, fontSize: 15, color: c.white, backgroundColor: '#A3122A', padding: 12, textAlign: 'center' }}>Your changes are not being saved. Check your storage space, or leave private browsing.</Text> : null}
           {body}
         </ScrollView>
       </KeyboardAvoidingView>
-      {bare ? <View style={{ height: inset.bottom, backgroundColor: dark ? c.night : route.to === 'today' ? c.peacock : c.white }} /> : (
-        <View accessibilityRole="tablist" style={{ backgroundColor: c.ink, paddingBottom: inset.bottom }}>
+      {bare ? <View style={{ height: inset.bottom, backgroundColor: dark ? c.night : c.ground }} /> : (
+        <View accessibilityRole="tablist" style={{ backgroundColor: c.white, borderTopWidth: 1, borderColor: c.line, paddingBottom: inset.bottom }}>
           <View style={{ flexDirection: 'row', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
             {TABS.map((t) => {
               const on = route.to === t.to || (t.to === 'paths' && route.to === 'path');
-              return <Pressable key={t.to} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} onPress={() => go(t.to)} style={{ flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', borderTopWidth: 4, borderColor: on ? c.gold : c.ink }}>
-                <Text style={{ fontFamily: on ? f.b : f.m, fontSize: 15.5, color: on ? c.gold : c.white }}>{t.label}</Text>
+              return <Pressable key={t.to} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} onPress={() => go(t.to)} style={{ flex: 1, minHeight: 66, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                <View style={{ backgroundColor: on ? c.mist : c.white, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 2 }}><TabIcon name={t.to} color={on ? c.peacock : c.soft} /></View>
+                <Text style={{ fontFamily: f.m, fontSize: 13.5, lineHeight: 18, color: on ? c.peacock : c.soft }}>{t.label}</Text>
               </Pressable>;
             })}
           </View>
@@ -86,10 +88,14 @@ function Shell() {
   );
 }
 
+// The design reference sheet is only bundled when this flag is set at build time.
+const Sheet: React.ComponentType | null = process.env.EXPO_PUBLIC_DESIGN === '1' ? require('./src/screens/DesignSystem').DesignSystem : null;
+
 export default function App() {
-  const [loaded, failed] = useFonts({ Anek400, Anek600, Anek800 });
-  const wait = <View style={{ flex: 1, backgroundColor: c.gold }} />;
+  const [loaded, failed] = useFonts({ Anek400, Anek600, Anek800, Tiro });
+  const wait = <View style={{ flex: 1, backgroundColor: c.ground }} />;
   // If a font cannot load, the system font takes over and the app still opens.
   if (!loaded && !failed) return wait;
+  if (Sheet) return <Sheet />;
   return <SafeAreaProvider><Store fallback={wait}><Shell /></Store></SafeAreaProvider>;
 }
