@@ -100,7 +100,7 @@ export function Mala({ done, total, id, size, on = c.gold, off = 'rgba(255,255,2
 
 /** The churned ocean under a low sun, with a lotus carrying a lamp: the opening picture. */
 export const Dawn = ({ width }: { width: number }) => (
-  <Svg width={width} height={width * 0.86} viewBox="0 0 400 344" preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+  <Svg width={width} height={Math.round(width * 0.86)} viewBox="0 0 400 344" preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     <Defs>
       <LinearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FF6A3D" /><Stop offset="1" stopColor="#E0357A" /></LinearGradient>
       <LinearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#0E8A80" /><Stop offset="1" stopColor="#075E5A" /></LinearGradient>
