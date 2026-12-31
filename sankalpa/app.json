@@ -8,13 +8,13 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.getsankora.app",
+      "bundleIdentifier": "in.sankora.app",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.getsankora.app",
+      "package": "in.sankora.app",
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#B34700",
