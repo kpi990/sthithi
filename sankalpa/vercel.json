@@ -1,6 +1,7 @@
 {
-  "buildCommand": "npx expo export -p web --output-dir dist",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)",

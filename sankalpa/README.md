@@ -29,11 +29,12 @@ Set these in the hosting settings. Never commit them.
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Web server |
 | `PASS_SECRET` (long and random; changing it makes everyone restore their purchase) | Web server |
 | `EXPO_PUBLIC_*` RevenueCat public keys, named in `src/billing.ts` | Phone builds |
+| `EXPO_PUBLIC_BUSINESS_NAME`, `EXPO_PUBLIC_BUSINESS_ADDRESS`, `EXPO_PUBLIC_BUSINESS_EMAIL`, `EXPO_PUBLIC_BUSINESS_PHONE`, `EXPO_PUBLIC_GRIEVANCE_OFFICER` | Web and phone builds. They appear on the contact page. Plus stays off sale until all five are set |
 
 ## Before launch
 
 - Test a payment, a refund and a restore in Razorpay test mode, the App Store sandbox and a Google Play test track.
 - Run the app on real Android and iOS devices.
 - Add a rate limit on `/api/*` in the hosting firewall.
-- Publish the privacy policy, terms, refund policy and contact details, and link them from the Plus screen.
+- Set the business details above, and have a lawyer review the policies in `src/legal.ts`. `npm run build` publishes them at `/privacy`, `/terms`, `/refunds` and `/contact`. Give those links to Razorpay, Apple and Google, and put the terms and privacy links in the App Store description.
 - Have someone knowledgeable in the tradition review the mantras and stories in `src/content.ts`.

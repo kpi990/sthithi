@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
 import { Emblem, Niche } from '../art';
 import { Offer, buy, channel, loadOffers, restore, terms } from '../billing';
+import { BUSINESS, complete } from '../business';
 import { PATHS, pathOf } from '../content';
 import { EMPTY, hasPlus, readBackup, writeBackup } from '../logic';
 import type { PlanId } from '../plans';
@@ -10,6 +11,7 @@ import { calendarLink, kind, setReminder } from '../reminder';
 import { useStore } from '../store';
 import { Band, Button, Card, Choice, Field, H, H2, Notice, Small, T, Top, c, f, st } from '../ui';
 import { PathRow, forgetForm } from './Create';
+import { LegalLinks } from './Legal';
 import type { Go } from '../../App';
 
 export function Paths({ go }: { go: Go }) {
@@ -67,7 +69,7 @@ export function Plus({ go }: { go: Go }) {
     setBusy(false);
     if (r.ok) set((x) => ({ ...x, pass: r.pass })); else setMsg(r.message);
   };
-  const plus = hasPlus(s);
+  const plus = hasPlus(s), onSale = channel === 'preview' || complete(BUSINESS);
   return (
     <View style={{ flexGrow: 1, backgroundColor: c.ground }}>
       <Band color={c.saffron} kolam="#FFFFFF14" frieze={c.ground} style={{ paddingTop: 8, gap: 12 }}>
@@ -82,12 +84,13 @@ export function Plus({ go }: { go: Go }) {
           <T>All eight paths and longer vows are yours until {new Date(s.pass!.exp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}.</T>
           {s.pass!.source === 'web' ? <T>Your payment ID is {s.pass!.ref}. Keep it to restore Plus on another browser.</T> : null}
           <Button label="Make a sankalpa" onPress={() => go('create')} />
+          <LegalLinks go={go} ids={['refunds', 'contact']} />
         </> : <>
           <View style={{ gap: 8 }}>
             {['All eight paths, adding prosperity, learning, love, peace and inner strength', 'Vows of 21 and 41 days', 'Up to three vows at a time', 'Every note you have written, not only the last seven'].map((x) => (
               <View key={x} style={[st.row, { alignItems: 'flex-start' }]}><View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c.gold, marginTop: 7 }} /><T style={{ flex: 1 }}>{x}</T></View>))}
           </View>
-          {offers === null ? <ActivityIndicator color={c.ink} /> : offers.length === 0 ? <T>Plans could not be loaded. Please try again later.</T> : <>
+          {!onSale ? <T>Plus is not on sale yet. The three free paths are open.</T> : offers === null ? <ActivityIndicator color={c.ink} /> : offers.length === 0 ? <T>Plans could not be loaded. Please try again later.</T> : <>
             <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
               {offers.map((o) => {
                 const sel = o.id === pick;
@@ -100,6 +103,8 @@ export function Plus({ go }: { go: Go }) {
             <Button disabled={busy || !offers.some((o) => o.id === pick)} label={busy ? 'One moment…' : channel === 'preview' ? 'Open Plus in this preview' : 'Get Plus'} onPress={() => run(() => buy(pick))} />
           </>}
           <T style={{ fontSize: 15.5, lineHeight: 22 }}>{terms} The three free paths stay free. Paying more does not make a wish more likely to come true.</T>
+          <View><T style={{ fontSize: 15.5, lineHeight: 22 }}>By getting Plus you confirm that you are 18 or over and agree to the terms of use and refund policy.</T>
+          <LegalLinks go={go} ids={['terms', 'privacy', 'refunds']} /></View>
           {msg ? <T accessibilityLiveRegion="assertive" style={{ backgroundColor: c.white, borderRadius: 14, padding: 14, overflow: 'hidden' }}>{msg}</T> : null}
           {channel === 'preview' ? null : <Button kind="plain" label="Restore a purchase" onPress={() => (channel === 'store' ? run(() => restore('', '')) : setShow(!showRestore))} />}
           {showRestore ? <View style={{ gap: 12, backgroundColor: c.white, borderRadius: 18, padding: 16 }}>
@@ -161,6 +166,10 @@ export function Settings({ go }: { go: Go }) {
       <T>The stories are short retellings, and each names its source. Traditions differ, and a teacher or elder in yours is a better guide than any app. If you have been given a mantra, use that one.</T>
       <T>Planning for obstacles helps people reach goals by a small to moderate amount, on average, across 21 studies. No practice can promise an outcome, and this one does not replace medical, financial or legal advice.</T>
       <Button kind="plain" label="Read the study" onPress={() => Linking.openURL('https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892').catch(() => {})} />
+      </Card>
+      <Card>
+      <H2>Policies and contact</H2>
+      <LegalLinks go={go} />
       </Card>
     </Band>
     </View>
