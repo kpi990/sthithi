@@ -77,7 +77,7 @@ function Form({ go, preset }: { go: Go; preset?: string }) {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
     set((x) => ({
       ...x, activeId: id, draft: null,
-      vows: [...x.vows, { id, pathId, statement: statement.trim(), sign: sign.trim(), obstacle: obstacle.trim(), plan: plan.trim(), action: action.trim(), days, rounds, start: today, status: 'active', log: {}, reviews: [] }],
+      vows: [...x.vows, { id, pathId, statement: statement.trim(), sign: sign.trim(), obstacle: obstacle.trim(), plan: plan.trim(), action: action.trim(), days, rounds, start: today, status: 'active', log: {}, reviews: [], at: Date.now() }],
     }));
     go('today');
   };

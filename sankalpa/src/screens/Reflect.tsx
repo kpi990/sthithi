@@ -78,16 +78,13 @@ function Calendar({ v, today }: { v: Vow; today: string }) {
   );
 }
 
-export function Journey({ go }: { go: Go }) {
+/** Every vow with its days, reviews and notes. Shown in Journey and on the account page. */
+export function VowList({ go }: { go: Go }) {
   const { s, set, today } = useStore();
   const [open, setOpen] = useState(s.activeId), [ending, setEnding] = useState(false);
-  const list = [...s.vows].reverse();
-  if (!list.length) return <View><Top title="Your journey" sub="Your vows, notes and weekly reviews will gather here." /><Band><Button label="Make my first sankalpa" onPress={() => go('create')} /></Band></View>;
   return (
-    <View>
-    <Top title="Your journey" sub="What you vowed, and how you kept it." />
-    <Band style={{ paddingTop: 12 }}>
-      {list.map((v) => {
+    <>
+      {[...s.vows].reverse().map((v) => {
         const show = open === v.id;
         const notes = Object.entries(v.log).filter(([, d]) => d.note).sort((a, b) => (a[0] < b[0] ? 1 : -1));
         return (
@@ -113,7 +110,16 @@ export function Journey({ go }: { go: Go }) {
             </> : null}
           </Card>);
       })}
-    </Band>
+    </>
+  );
+}
+export function Journey({ go }: { go: Go }) {
+  const { s } = useStore();
+  if (!s.vows.length) return <View><Top title="Your journey" sub="Your vows, notes and weekly reviews will gather here." /><Band><Button label="Make my first sankalpa" onPress={() => go('create')} /></Band></View>;
+  return (
+    <View>
+    <Top title="Your journey" sub="What you vowed, and how you kept it." />
+    <Band style={{ paddingTop: 12 }}><VowList go={go} /></Band>
     </View>
   );
 }

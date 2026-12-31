@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import { accounts, useAccount } from '../account';
 import { Emblem, Niche } from '../art';
 import { Offer, buy, channel, loadOffers, restore, terms } from '../billing';
 import { BUSINESS, complete } from '../business';
@@ -120,7 +121,7 @@ export function Plus({ go }: { go: Go }) {
 
 const TIMES = [{ v: '06:00', t: '6 am' }, { v: '08:00', t: '8 am' }, { v: '20:00', t: '8 pm' }, { v: '22:00', t: '10 pm' }];
 export function Settings({ go }: { go: Go }) {
-  const { s, set } = useStore();
+  const { s, set } = useStore(), acc = useAccount();
   const [msg, setMsg] = useState(''), [paste, setPaste] = useState(''), [open, setOpen] = useState<'' | 'restore' | 'erase'>('');
   const remind = async (t: string | null) => {
     try {
@@ -134,6 +135,11 @@ export function Settings({ go }: { go: Go }) {
     <Top title="Settings" />
     <Band style={{ paddingTop: 12 }}>
       {msg ? <Notice>{msg}</Notice> : null}
+      {accounts ? <Card>
+      <H2>Account</H2>
+      <T>{acc.user ? `Signed in as ${acc.user.email}. Your vows are kept online too.` : 'Sign in to keep a copy of your vows online and see them on your other devices.'}</T>
+      <Button kind="light" label={acc.user ? 'Open my account' : 'Sign in or make an account'} onPress={() => go('account')} />
+      </Card> : null}
       <Card>
       <H2>Daily reminder</H2>
       <Choice label="Reminder time" value={s.reminder} onChange={remind} options={TIMES} />
@@ -146,7 +152,7 @@ export function Settings({ go }: { go: Go }) {
       </Card>
       <Card>
       <H2>Your words stay with you</H2>
-      <T>Your vows and notes are saved on this device only. We never receive them, so we cannot recover them either. Copy a backup before you change phones or clear your browser.</T>
+      <T>{acc.user ? 'Your vows and notes are saved on this device and in your account. We do not read them or share them.' : 'Your vows and notes are saved on this device only. We never receive them, so we cannot recover them either. Copy a backup before you change phones or clear your browser.'}</T>
       <Button kind="light" label="Copy a backup" onPress={() => Clipboard.setStringAsync(writeBackup(s)).then(() => setMsg('Backup copied. Paste it somewhere private. It contains your notes.'), () => setMsg('The backup could not be copied.'))} />
       <Button kind="plain" label="Restore from a backup" onPress={() => setOpen(open === 'restore' ? '' : 'restore')} />
       {open === 'restore' ? <View style={{ gap: 10 }}>
@@ -159,7 +165,7 @@ export function Settings({ go }: { go: Go }) {
         }} />
       </View> : null}
       <Button kind="plain" label="Erase everything on this device" onPress={() => setOpen(open === 'erase' ? '' : 'erase')} />
-      {open === 'erase' ? <View style={{ gap: 10 }}><T>This removes every vow and note. It cannot be undone. Your Plus pass is kept.</T><Button label="Erase my vows" onPress={() => { setReminder(null).catch(() => {}); forgetForm(); set((x) => ({ ...EMPTY, pass: x.pass })); setOpen(''); setMsg('Everything was erased.'); }} /></View> : null}
+      {open === 'erase' ? <View style={{ gap: 10 }}><T>This removes every vow and note. It cannot be undone. Your Plus pass is kept.{acc.user ? ' You will be signed out, and your account keeps its copy. To delete that too, open your account.' : ''}</T><Button label="Erase my vows" onPress={async () => { await acc.forget(); setReminder(null).catch(() => {}); forgetForm(); set((x) => ({ ...EMPTY, pass: x.pass })); setOpen(''); setMsg('Everything was erased.'); }} /></View> : null}
       </Card>
       <Card>
       <H2>About this practice</H2>

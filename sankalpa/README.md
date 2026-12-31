@@ -15,7 +15,8 @@ npm test
 
 ## Where data lives
 
-- Vows, notes and reviews stay on the device. There are no accounts and no analytics. A backup is text that the person copies and keeps.
+- Vows, notes and reviews stay on the device unless the person signs in. There are no analytics. A backup is text that the person copies and keeps.
+- An account is optional: an emailed code, no password. Signing in keeps a copy of the vows in Supabase and merges it with the person's other devices. Database rules let each account reach only its own rows (`supabase/migrations`, tested in `tests/database.test.ts`). People can delete the account and its copy on the account page.
 - Card and UPI details are entered with Razorpay, Apple or Google. This app never receives them.
 - On the web the app keeps a signed pass after a payment. The server checks it with Razorpay, so an edited or refunded pass stops working. The server stores nothing.
 
@@ -32,6 +33,15 @@ Set these in the hosting settings. Never commit them.
 | `PASS_SECRET` (long and random; changing it makes everyone restore their purchase) | Web server |
 | `EXPO_PUBLIC_*` RevenueCat public keys, named in `src/billing.ts` | Phone builds |
 | `EXPO_PUBLIC_BUSINESS_NAME`, `EXPO_PUBLIC_BUSINESS_ADDRESS`, `EXPO_PUBLIC_BUSINESS_EMAIL`, `EXPO_PUBLIC_BUSINESS_PHONE`, `EXPO_PUBLIC_GRIEVANCE_OFFICER` | Web and phone builds. They appear on the contact page. Plus stays off sale until all five are set |
+
+## Accounts
+
+Accounts stay hidden until `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key, never the secret or service key) are set for the web and phone builds. In the Supabase project:
+
+1. Apply the migration in `supabase/migrations`.
+2. Put `{{ .Token }}` in the Magic Link and Confirm Signup email templates, so that people receive a code.
+3. Connect your own email sender. The built-in one only writes to your own team, twice an hour.
+4. Turn on CAPTCHA protection only together with support for it in the app, which does not exist yet. Until then, keep the email rate limits low.
 
 ## Before launch
 

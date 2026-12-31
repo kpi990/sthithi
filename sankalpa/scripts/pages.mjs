@@ -5,7 +5,7 @@ import { BUSINESS, complete } from '../src/business.ts';
 import { DOC_IDS, DOC_LABELS, legal } from '../src/legal.ts';
 import { PLANS } from '../src/plans.ts';
 
-const out = process.argv[2] ?? 'dist', docs = legal(BUSINESS, PLANS);
+const out = process.argv[2] ?? 'dist', docs = legal(BUSINESS, PLANS, !!(process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_KEY));
 const e = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 mkdirSync(out, { recursive: true });
 for (const id of DOC_IDS) {

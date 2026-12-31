@@ -5,6 +5,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { refresh } from './src/billing';
+import { Account, accounts } from './src/account';
+import { AccountPage } from './src/screens/Account';
 import { Create } from './src/screens/Create';
 import { PathPage, Paths, Plus, Settings } from './src/screens/More';
 import { Legal } from './src/screens/Legal';
@@ -17,7 +19,7 @@ import { applyCheck, kept } from './src/logic';
 import { Store, useStore } from './src/store';
 import { Band, Button, H, T, c, f } from './src/ui';
 
-const SCREENS = ['today', 'create', 'practice', 'review', 'adjust', 'journey', 'paths', 'path', 'plus', 'options', 'privacy', 'terms', 'refunds', 'contact'] as const;
+const SCREENS = ['today', 'create', 'practice', 'review', 'adjust', 'journey', 'paths', 'path', 'plus', 'options', 'privacy', 'terms', 'refunds', 'contact', 'account'] as const;
 export type Screen = (typeof SCREENS)[number];
 export type Go = (to: Screen, arg?: string) => void;
 type Route = { to: Screen; arg?: string };
@@ -25,7 +27,7 @@ const TABS: { to: Screen; label: string }[] = [{ to: 'today', label: 'Today' }, 
 const web = Platform.OS === 'web';
 const parse = (h: string): Route => {
   const [to, arg] = h.replace(/^#/, '').split('-');
-  return (SCREENS as readonly string[]).includes(to) ? { to: to as Screen, arg: PATHS.some((p) => p.id === arg) ? arg : undefined } : { to: 'today' };
+  return (SCREENS as readonly string[]).includes(to) && (to !== 'account' || accounts) ? { to: to as Screen, arg: PATHS.some((p) => p.id === arg) ? arg : undefined } : { to: 'today' };
 };
 
 function Shell() {
@@ -74,7 +76,7 @@ function Shell() {
     today: <Today go={go} />, create: <Create key={route.arg} go={go} preset={route.arg && (PATHS.find((p) => p.id === route.arg)?.free || (s.pass && s.pass.exp > Date.now())) ? route.arg : undefined} />,
     practice: <Practice key={vow?.id} go={go} />, review: <Review go={go} />, adjust: <Review key="adjust" adjust go={go} />, journey: <Journey go={go} />,
     paths: <Paths go={go} />, path: <PathPage go={go} id={route.arg!} />, plus: <Plus go={go} />, options: <Settings go={go} />,
-    privacy: <Legal id="privacy" go={go} />, terms: <Legal id="terms" go={go} />, refunds: <Legal id="refunds" go={go} />, contact: <Legal id="contact" go={go} />,
+    account: <AccountPage go={go} />, privacy: <Legal id="privacy" go={go} />, terms: <Legal id="terms" go={go} />, refunds: <Legal id="refunds" go={go} />, contact: <Legal id="contact" go={go} />,
   }[route.to];
   const top = dark ? c.night : route.to === 'plus' || (route.to === 'today' && vow?.status === 'active') ? c.saffron : route.to === 'today' && !s.vows.length ? c.ground : route.to === 'path' ? PATHS.find((p) => p.id === route.arg)!.field : c.pale;
 
@@ -92,7 +94,7 @@ function Shell() {
         <View accessibilityRole="tablist" style={{ backgroundColor: c.white, borderTopWidth: 1, borderColor: c.line, paddingBottom: inset.bottom }}>
           <View style={{ flexDirection: 'row', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
             {TABS.map((t) => {
-              const on = route.to === t.to || (t.to === 'paths' && route.to === 'path') || (t.to === 'options' && ['privacy', 'terms', 'refunds', 'contact'].includes(route.to));
+              const on = route.to === t.to || (t.to === 'paths' && route.to === 'path') || (t.to === 'options' && ['privacy', 'terms', 'refunds', 'contact', 'account'].includes(route.to));
               return <Pressable key={t.to} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} onPress={() => go(t.to)} style={{ flex: 1, minHeight: 66, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                 <View style={{ backgroundColor: on ? c.mist : c.white, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 2 }}><TabIcon name={t.to} color={on ? c.saffron : c.soft} /></View>
                 <Text style={{ fontFamily: f.m, fontSize: 13.5, lineHeight: 18, color: on ? c.saffron : c.soft }}>{t.label}</Text>
@@ -119,5 +121,5 @@ export default function App() {
   // If a font cannot load, the system font takes over and the app still opens.
   if (!loaded && !failed) return wait;
   if (Sheet) return <Sheet />;
-  return <SafeAreaProvider><Store fallback={wait} unreadable={(retry, skip) => <Unreadable retry={retry} skip={skip} />}><Shell /></Store></SafeAreaProvider>;
+  return <SafeAreaProvider><Store fallback={wait} unreadable={(retry, skip) => <Unreadable retry={retry} skip={skip} />}><Account><Shell /></Account></Store></SafeAreaProvider>;
 }

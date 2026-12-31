@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
+import { accounts, useAccount } from '../account';
 import { Dawn, Emblem, Mala } from '../art';
 import { pathOf } from '../content';
 import { BRAND } from '../legal';
@@ -9,6 +10,7 @@ import { Band, Button, Card, H, H2, Small, T, c, f, st } from '../ui';
 import type { Go } from '../../App';
 
 export function Welcome({ go }: { go: Go }) {
+  const { user } = useAccount();
   const w = Math.min(useWindowDimensions().width - 48, 400);
   return (
     <Band kolam="#B347001F" rows={18} style={{ paddingTop: 26, gap: 14 }}>
@@ -17,6 +19,7 @@ export function Welcome({ go }: { go: Go }) {
       <H style={{ fontSize: 28, lineHeight: 41, textAlign: 'center', marginTop: 4 }}>{BRAND.tagline}</H>
       <T style={{ textAlign: 'center' }}>Make a vow and live it a day at a time, with a story, a mantra and one small step.</T>
       <Button label="Make my first sankalpa" onPress={() => go('create')} />
+      {accounts && !user ? <Button kind="plain" label="I already have an account" onPress={() => go('account')} /> : null}
       <Small style={{ textAlign: 'center' }}>No account needed. What you write stays on this device.</Small>
     </Band>
   );

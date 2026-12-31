@@ -5,7 +5,7 @@ import { PLANS } from '../src/plans';
 
 const none = { name: '', address: '', email: '', phone: '', officer: '' };
 const full = { name: 'Example Studio', address: '1 Example Road, Kochi 682001', email: 'help@example.com', phone: '+91 98765 43210', officer: 'A. Example' };
-const text = (b: typeof full) => legal(b, PLANS), all = (x: unknown) => JSON.stringify(x);
+const text = (b: typeof full) => legal(b, PLANS, false), all = (x: unknown) => JSON.stringify(x);
 
 describe('policies', () => {
   it('states the prices and refund times the app really uses', () => {
@@ -19,5 +19,13 @@ describe('policies', () => {
   });
   it('has no empty or unfinished text', () => {
     for (const b of [none, full]) for (const id of DOC_IDS) { const d = text(b)[id]; expect(all(d)).not.toMatch(/undefined|TODO|XXX/); for (const s of d.sections) expect((s.p?.length ?? 0) + (s.list?.length ?? 0), `${id}: ${s.h}`).toBeGreaterThan(0); }
+  });
+});
+describe('policies and accounts', () => {
+  it('describes the online copy only in builds that have accounts', () => {
+    expect(all(legal(full, PLANS, false).privacy)).toContain('There are no accounts');
+    const p = all(legal(full, PLANS, true));
+    expect(p).toContain('Supabase'); expect(p).not.toMatch(/no accounts|\$\{/);
+    expect(all(legal(full, PLANS, false))).not.toMatch(/Supabase|\$\{/);
   });
 });
