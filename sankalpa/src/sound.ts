@@ -18,7 +18,8 @@ function tick() {
   let busy = false;
   for (const t of Object.keys(FILES) as Track[]) {
     const p = players[t], goal = t === want ? loud : 0, now = level[t] ?? 0;
-    if (!p || now === goal) continue;
+    if (!p) continue;
+    if (now === goal) { if (!goal) safely(() => { if (p.playing) p.pause(); }); continue; } // left before it was heard
     const next = now < goal ? Math.min(goal, now + 0.04) : Math.max(goal, now - 0.07);
     level[t] = next; busy ||= next !== goal;
     safely(() => { p.volume = next; if (next === 0) p.pause(); });
