@@ -140,6 +140,105 @@ export const PATHS: Path[] = [
     example: 'I rebuild my routine: awake by 7, one walk and one proper meal, every day.', exampleAction: 'Do one thing today that makes tomorrow easier',
     care: 'You do not have to do this alone. Please reach out to someone you trust, and to a professional if you can.',
   },
+  {
+    id: 'krishna', name: 'Joy and friendship', deity: 'Krishna', for: 'Standing by your people, with a light heart', free: false, field: '#2A6690', tint: '#D9EAF5',
+    mantra: { script: 'ॐ कृष्णाय नमः', roman: 'Om Krishnaya Namah', say: 'ohm · krish-naa-yuh · nuh-muh-ha', meaning: 'Salutations to Krishna.' },
+    story: {
+      title: 'The hill that became a roof', source: 'Bhagavata Purana, Book 10, chapters 24 and 25',
+      parts: [
+        'The herders of Vraja were preparing a great offering to Indra, lord of the rain. The boy Krishna asked his father why.',
+        'Our living comes from the cows, the forest and this hill, he said. Let us honour what feeds us every day. So they honoured the hill, Govardhana.',
+        'Indra was furious and sent a storm that drowned the fields. Krishna lifted the hill and held it up, as easily as a child holds a mushroom.',
+        'For seven days the people and their cattle stood under it together. When the rain stopped, he set the hill back in its place.',
+      ],
+      lesson: 'Look after what looks after you. When the storm comes, make room under your roof.',
+    },
+    thoughts: ['What feeds you every day without being thanked?', 'Who could stand under your roof today?', 'Krishna asked why. Which habit of yours needs that question?', 'Where could you do the same work more lightly?', 'Call one friend for no reason at all.', 'What storm have you and your people already come through?', 'What made you laugh this week?'],
+    example: 'I meet my three oldest friends once a month, all through this year.', exampleAction: 'Send one message to a friend and mean it',
+  },
+  {
+    id: 'arjuna', name: 'Concentration', deity: 'Arjuna and Krishna', for: 'One target, and skill through practice', free: false, field: '#5F6420', tint: '#EBEED0',
+    mantra: { script: 'ॐ पार्थसारथये नमः', roman: 'Om Parthasarathaye Namah', say: 'ohm · paar-thuh-saa-ruh-tuh-yay · nuh-muh-ha', meaning: 'Salutations to Krishna, the charioteer of Partha. Partha is a name of Arjuna.' },
+    story: {
+      title: 'Only the bird', source: 'Mahabharata, Adi Parva. Retellings differ in detail.',
+      parts: [
+        'Drona, the teacher of the princes, set a carved bird high in a tree. Aim at its head, he said, and tell me what you see.',
+        'The first prince saw the tree, his teacher, his brothers and the bird. Step aside, said Drona. One after another gave the same answer.',
+        'Then he asked Arjuna. I see only the bird, said Arjuna. Describe the bird, said Drona. I see only its head, he answered.',
+        'Shoot, said Drona. The arrow flew and the bird’s head fell to the ground.',
+      ],
+      lesson: 'You do not need to see less of life. For the length of one arrow, look at one thing.',
+    },
+    thoughts: ['What is your bird today? Name one.', 'What else is in the tree that you could stop looking at for an hour?', 'Which small part of the skill needs practice now?', 'Put your phone in another room for one task.', 'Arjuna had a teacher. Who could watch you and correct you?', 'Did you aim, or did you only worry?', 'What has become easier since day one?'],
+    example: 'I finish my certification by studying one chapter each week until June.', exampleAction: 'Study for 25 minutes with my phone in another room',
+  },
+  {
+    id: 'rama', name: 'Integrity', deity: 'Rama', for: 'Keeping your word when it is hard', free: false, field: '#2F7052', tint: '#D8EEE2',
+    mantra: { script: 'ॐ श्रीरामाय नमः', roman: 'Om Shri Ramaya Namah', say: 'ohm · shree · raa-maa-yuh · nuh-muh-ha', meaning: 'Salutations to Shri Rama.' },
+    story: {
+      title: 'The sandals on the throne', source: 'Ramayana, Ayodhya Kanda',
+      parts: [
+        'On the eve of Rama’s coronation, Queen Kaikeyi claimed two boons the king had once promised her. Her son Bharata would rule, and Rama would live in the forest for fourteen years.',
+        'The king was broken by it. Rama was not angry. He took leave of everyone so that his father’s word would hold, and Sita and Lakshmana went with him.',
+        'Bharata had wanted none of this. He followed Rama to the forest and begged him to come home and rule.',
+        'Rama would not break the promise. So Bharata carried his brother’s sandals back, placed them on the throne and governed in his name until he returned.',
+      ],
+      lesson: 'A promise is tested on the day it costs something. Keep it gently, without making others pay for it.',
+    },
+    thoughts: ['Which promise of yours is waiting?', 'Make one small promise today, and keep it before night.', 'Is there a promise you should honestly ask to change?', 'Bharata could have kept the throne. What are you only looking after for someone else?', 'Say no to one thing you would not really do.', 'Who trusts you? What did you do to earn it?', 'Which promise to yourself did you keep this week?'],
+    example: 'I am home for dinner with my family on four evenings every week.', exampleAction: 'Tell them in the morning what time I will be home, and be there',
+    care: 'Keeping your word never means staying where you are being harmed.',
+  },
+  {
+    id: 'murugan', name: 'Finding your voice', deity: 'Murugan (Kartikeya)', for: 'Speaking up, leading and being heard', free: false, field: '#A33A2E', tint: '#FADDD8',
+    mantra: { script: 'ॐ शरवणभवाय नमः', roman: 'Om Sharavanabhavaya Namah', say: 'ohm · shuh-ruh-vuh-nuh-buh-vaa-yuh · nuh-muh-ha', meaning: 'Salutations to the one born among the reeds.' },
+    story: {
+      title: 'The child who taught his father', source: 'Temple tradition of Swamimalai, Tamil Nadu. Retellings differ in detail.',
+      parts: [
+        'The child Murugan once stopped Brahma, the creator, and asked him the meaning of Om. Brahma could not explain it well.',
+        'So the boy held him back from his work. Shiva came to ask for his release, and wondered whether his son knew the answer himself.',
+        'I do, said Murugan, but a teacher must be listened to as a teacher. Shiva smiled, bent down and lent his ear like a pupil.',
+        'The child whispered the meaning. At Swamimalai he is honoured as Swaminatha, the one who taught his own father.',
+      ],
+      lesson: 'If you know something, say it with respect and stand by it. If someone younger knows it, bend down and listen.',
+    },
+    thoughts: ['What do you know that you have not said?', 'Ask one honest question in a room where you are usually quiet.', 'Prepare one sentence before the meeting, and say it.', 'Whose voice is missing? Invite it.', 'Shiva listened. To whom could you lend your ear today?', 'What would you say if you were not trying to please anyone?', 'When did you speak well this week?'],
+    example: 'I present my own work to the team once a month, starting in February.', exampleAction: 'Say one clear sentence in the first ten minutes of a meeting',
+  },
+  {
+    id: 'surya', name: 'Health and energy', deity: 'Surya', for: 'Rising, moving and caring for your body', free: false, field: '#B4530F', tint: '#FDE5CC',
+    mantra: { script: 'ॐ सूर्याय नमः', roman: 'Om Suryaya Namah', say: 'ohm · soor-yaa-yuh · nuh-muh-ha', meaning: 'Salutations to Surya, the sun.' },
+    story: {
+      title: 'The hymn before the last battle', source: 'Ramayana, Yuddha Kanda: the Aditya Hridayam. Some editions leave it out.',
+      parts: [
+        'Rama stood on the battlefield, worn out, with Ravana before him and the hardest part still to come.',
+        'The sage Agastya came to him. He did not bring a weapon. He taught him a hymn to the sun, who rises for everyone and never skips a day.',
+        'Rama washed, steadied himself and recited it three times, facing the light.',
+        'His sorrow lifted and his strength came back. Then he picked up his bow.',
+      ],
+      lesson: 'Before the hard part, stop and restore yourself. The sun does not hurry, and it does not miss a morning.',
+    },
+    thoughts: ['Get some morning light before you look at a screen.', 'Move for ten minutes, in any way your body allows.', 'What drains you that you could do less of today?', 'Drink water before you feel thirsty.', 'When will you stop work tonight? Decide it now.', 'Which meal could you eat slowly today?', 'On which day did you have the most energy? What was different?'],
+    example: 'I walk for thirty minutes, five mornings a week, until the end of April.', exampleAction: 'Put on my shoes and walk for ten minutes',
+    care: 'Never look straight at the sun. If you are ill, in pain or pregnant, ask your doctor before you change how you eat or exercise.',
+  },
+  {
+    id: 'annapurna', name: 'Home and nourishment', deity: 'Annapurna', for: 'Food, family and having enough to share', free: false, field: '#8B5524', tint: '#F8E4CF',
+    mantra: { script: 'ॐ अन्नपूर्णायै नमः', roman: 'Om Annapurnayai Namah', say: 'ohm · un-nuh-poor-naa-yai · nuh-muh-ha', meaning: 'Salutations to Annapurna, who is full of food.' },
+    story: {
+      title: 'The empty kitchen', source: 'Popular tradition of Kashi (Varanasi). Retellings differ, and we name no single scripture for it.',
+      parts: [
+        'Shiva once told Parvati that the whole world is an illusion, and that food is part of it.',
+        'Parvati, who nourishes every living thing, said nothing. She went away, and the kitchens of the world grew cold. Everyone was hungry.',
+        'Then word came that she had opened a kitchen in Kashi. Shiva went there with his bowl in his hand, like any other hungry man.',
+        'Now I know that food is not an illusion, he said. She smiled and filled his bowl, and she is honoured there as Annapurna.',
+      ],
+      lesson: 'The work that feeds people is holy work. Notice it, share it and thank the hands that do it.',
+    },
+    thoughts: ['Who cooked for you, or earned the meal? Thank them.', 'Eat one meal today without a screen.', 'What do you have enough of to share?', 'Which job at home does nobody notice? Do it, or praise it.', 'Shiva changed his mind. What did you once call unimportant?', 'Invite someone to your table this week.', 'What felt like home this week?'],
+    example: 'We eat together as a family on Sunday, with everyone helping to cook.', exampleAction: 'Cook or set out one simple meal with care',
+    care: 'If food or eating is a painful subject for you, choose another path and talk to a doctor or someone you trust.',
+  },
 ];
 /** Shown where something ends: a finished vow, a closed day, an intention that was reset. A popular modern phrase in Sanskrit. No scripture is claimed for it. */
 export const CLOSING = { script: 'अन्तः अस्ति प्रारम्भः', roman: 'Antah asti prarambhah', meaning: 'The end is the beginning.' };
@@ -153,5 +252,11 @@ export const WISDOM: Record<string, { meaning: string; prompt: string; daily: st
   parvati: { meaning: 'Desire’s arrow fails and discipline does not. Parvati works on herself, and the meeting is free on both sides. It is a story about devotion without force.', prompt: 'What kind of partner, friend or parent do I promise to be?', daily: 'Give someone your full attention for ten minutes.', look: 'What changed when you stopped trying to steer them?', technique: 'people' },
   shiva: { meaning: 'Shiva neither spreads the poison nor denies it. He holds it where it harms no one. Some readers see in this a way to meet anger: feel it, contain it and do not hand it on.', prompt: 'What bitterness am I still passing around?', daily: 'Wait one full breath before each reply today.', look: 'What did you not pass on?', technique: 'night' },
   durga: { meaning: 'The Goddess is formed from the light of all the gods, so no one’s share is wasted. The trouble she meets keeps changing shape, and her steadiness does not depend on what shape it takes.', prompt: 'Whose light do I carry with me?', daily: 'Ask for one piece of help.', look: 'What did you meet today that you would once have run from?', technique: 'identity' },
+  krishna: { meaning: 'Krishna turns the herders from a distant power to what sustains them each day. When trouble comes he does not send them away. He makes a shelter and stands in it with them.', prompt: 'What sustains me that I have stopped noticing?', daily: 'Thank one person who makes your day easier.', look: 'Who stood under the same roof as you today?', technique: 'people' },
+  arjuna: { meaning: 'Every prince could shoot. What sets Arjuna apart is what he leaves out. His attention narrows by choice and for a moment, and it rests on long practice.', prompt: 'What am I still looking at besides the bird?', daily: 'Do the most important thing first, for twenty-five minutes.', look: 'How long did your attention stay before it moved?', technique: 'process' },
+  rama: { meaning: 'Rama is often honoured as an example of right conduct. In this episode two brothers each refuse what they could have taken. Readers still argue about what the promise cost others, and that is worth thinking about too.', prompt: 'Where do my words and my actions not match yet?', daily: 'Keep one promise before the day ends.', look: 'What did keeping your word cost you, and what did it give?', technique: 'why' },
+  murugan: { meaning: 'The story honours knowledge wherever it appears, even in a child. It also shows a father who is secure enough to become a student.', prompt: 'What would I say if I trusted that I had something to teach?', daily: 'Say one thing that you would normally keep to yourself, kindly.', look: 'What happened after you spoke?', technique: 'replay' },
+  surya: { meaning: 'The help that arrives before the battle is not a weapon. It is a pause, a breath and a look at something steady. The effort comes after it.', prompt: 'What restores me, and when did I last do it?', daily: 'Spend ten minutes outdoors in daylight.', look: 'How was your energy after you rested?', technique: 'woop' },
+  annapurna: { meaning: 'The story corrects a lofty idea with an empty bowl. Spiritual life here includes the kitchen, and care for the body is not a lower kind of work.', prompt: 'Who nourishes me, and whom do I nourish?', daily: 'Make or share one meal with full attention.', look: 'What did you notice when you ate slowly?', technique: 'plenty' },
 };
 export const pathOf = (id: string) => PATHS.find((p) => p.id === id) ?? PATHS[0];

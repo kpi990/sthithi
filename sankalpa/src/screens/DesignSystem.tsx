@@ -47,7 +47,7 @@ export function DesignSystem() {
         </Row>
       </Sec>
 
-      <Sec color={c.white} title="The eight paths" note="Path colours are close in depth and strength, so any two sit well together. Each deity is shown by a traditional attribute in a temple niche, never by a drawn face.">
+      <Sec color={c.white} title="The paths" note="Path colours are close in depth and strength, so any two sit well together. Each deity is shown by a traditional attribute in a temple niche, never by a drawn face.">
         <Row gap={16}>
           {PATHS.map((p) => (
             <View key={p.id} style={{ width: 308, borderRadius: 24, backgroundColor: p.tint, padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center' }}>

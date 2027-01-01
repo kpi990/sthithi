@@ -70,7 +70,7 @@ jobs:
       - run: npm ci
       - run: npx expo prebuild --platform ios --no-install
       - working-directory: sankalpa/ios
-        run: pod install
+        run: pod install --repo-update
       - name: Build for the simulator
         run: |
           set -o pipefail

@@ -102,7 +102,7 @@ describe('help with the wording', () => {
 describe('content', () => {
   it('is complete for every path', () => {
     expect(PATHS.filter((p) => p.free)).toHaveLength(3);
-    expect(new Set(PATHS.map((p) => p.id)).size).toBe(8);
+    expect(new Set(PATHS.map((p) => p.id)).size).toBe(14);
     for (const p of PATHS) {
       expect(p.thoughts, p.id).toHaveLength(7);
       expect(p.story.source.length, p.id).toBeGreaterThan(5);

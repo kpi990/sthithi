@@ -16,10 +16,31 @@ npm test
 ## Practices
 
 - `src/techniques.ts` and `src/library.ts` hold the practice library as plain data: all 80 techniques, 20 of them free, the morning and evening rituals, and the ten focus areas. `src/screens/Player.tsx` plays any of them. To add one, add an entry; `tests/techniques.test.ts` checks it.
-- The library ships inside the app today. Because it is plain data, it can later be served from a content database, so that new techniques arrive without an app release. Sequence: add storage, check each entry on arrival, and keep the built-in copy for offline use.
+- The library ships inside the app, and new techniques arrive without an app release (next section).
+- The fourteen deity paths, with their stories and mantras, are in `src/content.ts`, and their pictures in `src/art.tsx`. New paths need an app update.
 - A technique with a `plan` runs over days (7, 21, 30 or 90) or over parts of one day (369). `standOf` in `src/logic.ts` works out what comes next from the journal, so a missed day never resets it.
 - There is no narration yet; `audio` is empty for every technique.
 - `src/sound.ts` plays the Aum chant, flute music, strings and closing notes in `assets/sound/`. `python3 scripts/sound.py assets/sound` makes them from a sampled instrument library; the script lists what it needs, and `assets/sound/CREDITS.txt` holds the licence. A recorded chant can replace a file under the same name.
+
+## Adding new items
+
+**New techniques, without a store release**
+
+1. Add the technique to `public/content.json`, in the same shape as those in `src/library.ts`. Give it an `id` that is not in use, a `no` from 81 up, `free` true or false, `"audio": null` and `added` with today's date.
+2. Run `npm test`. It checks every field, every step, and that nothing is promised that cannot be kept.
+3. Deploy the website. Phones and browsers look at `/content.json` when they open, at most every six hours, and keep the last good copy for offline use. The technique shows under "New in Sankora" and is marked New for thirty days.
+
+To correct a built-in technique, add a corrected copy with the same `id`. An app that does not know a kind of step leaves that technique out and shows the rest. Phone builds need `EXPO_PUBLIC_API_URL` set to the website's address, or they only have the built-in library.
+
+**New screens, paths, sounds or kinds of step, with a store release**
+
+1. Raise `version` in `app.json` and commit.
+2. Build both apps with `npx eas-cli build --platform all --profile production`. This needs an Expo account, and the Apple and Google developer accounts. Each build gets the next build number by itself.
+3. Send them with `npx eas-cli submit`, try them in TestFlight and a Google Play test track, then release. Apple and Google review each version.
+
+## Test builds
+
+`.github/workflows/sankora-apps.yml` runs on every push. It checks the code, builds an Android app and an iPhone simulator app, and opens both. The Android file is on the run's page under Artifacts as `sankora-android-test`. Test builds open Plus without a payment (`EXPO_PUBLIC_PREVIEW=1`) and are signed with a public test key. Never upload one to a store, and never set that variable for a real build.
 
 ## Where data lives
 

@@ -106,6 +106,46 @@ export function EmblemShape({ id }: { id: string }) {
           </G>))}
         <P d={ring(8, 2.5, 8, 0.3)} transform="translate(50 90)" fill={gold} />
       </G>);
+    case 'krishna': return ( // bansuri and a peacock feather
+      <G>
+        <G transform="rotate(20 56 40)"><P d="M56 92C55 66 55 44 56 22" stroke={gold} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+          <P d="M56 -6C76 2 82 26 74 44C69 55 62 62 56 70C50 62 43 55 38 44C30 26 36 2 56 -6Z" fill="#2F8F6B" /><P d="M56 2C70 9 74 27 68 40C64 48 60 52 56 57C52 52 48 48 44 40C38 27 42 9 56 2Z" fill={gold} />
+          <Ellipse cx={56} cy={28} rx={10.5} ry={13} fill="#1F7FA8" /><Ellipse cx={56} cy={31} rx={6} ry={7.5} fill={K} /><Circle cx={54} cy={28} r={1.8} fill="#FFFFFF" />
+          <P d="M40 20L32 15M37 32L29 30M40 46L32 47M72 20L80 15M75 32L83 30M72 46L80 47" stroke="#7CCBA5" strokeWidth={1.8} strokeLinecap="round" /></G>
+        <G transform="rotate(-24 50 70)"><Rect x={-2} y={65} width={104} height={11} rx={5.5} fill={wood} /><Rect x={-2} y={66} width={104} height={3} rx={1.5} fill="#FFE7AE" fillOpacity={0.5} />
+          {[7, 84, 93].map((x) => <Rect key={x} x={x} y={64} width={3.4} height={13} rx={1.4} fill={gold} />)}{[22, 42, 50, 58, 66, 74].map((x) => <Ellipse key={x} cx={x} cy={70.5} rx={2.6} ry={2.2} fill={K} />)}</G>
+      </G>);
+    case 'arjuna': return ( // the bow, drawn towards one point
+      <G transform="rotate(-45 50 50)">
+        <P d="M30 -2C58 10 72 30 72 50C72 70 58 90 30 102" stroke={gold} strokeWidth={7} strokeLinecap="round" fill="none" /><P d="M33 1C58 13 69 32 69 50C69 68 58 87 33 99" stroke="#FFF5DC" strokeWidth={1.6} strokeLinecap="round" fill="none" />
+        <Rect x={66} y={39} width={11} height={22} rx={5} fill={wine} /><P d="M30 -2L10 50L30 102" stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" fill="none" />
+        <Rect x={10} y={48} width={84} height={4} rx={2} fill={pearl} /><P d="M90 40L112 50L90 60L95 50Z" fill={gold} /><P d="M10 50L2 42H17L25 50L17 58H2Z" fill={rose} />
+      </G>);
+    case 'rama': return ( // the sandals on the throne
+      <G>
+        <P d="M8 74H92L86 88H14Z" fill={wine} /><Rect x={4} y={68} width={92} height={8} rx={4} fill={gold} /><P d="M16 88V98M84 88V98" stroke={gold} strokeWidth={6} strokeLinecap="round" />
+        {[0, 1].map((m) => <G key={m} transform={m ? 'translate(100 0) scale(-1 1)' : undefined}>
+          <P d="M31 2C44 2 49 15 47 29C45 39 43 45 44 54C45 63 39 68 31 68C23 68 18 62 19 53C20 44 16 38 15 27C13 13 20 2 31 2Z" fill={wood} /><P d="M31 6C41 6 45 17 43 28C41 38 39 45 40 53C41 60 37 64 31 64C25 64 22 60 23 53C24 44 20 38 19 27C17 15 22 6 31 6Z" fill={gold} />
+          <Circle cx={34} cy={18} r={5.4} fill={pearl} /><Circle cx={34} cy={18} r={2.2} fill={BROWN} /><P d={ring(6, 1.5, 6, 0.4)} transform="translate(31 52)" fill={BROWN} fillOpacity={0.6} /></G>)}
+      </G>);
+    case 'murugan': return ( // the vel, a leaf-shaped spear
+      <G>
+        <Circle cx={50} cy={32} r={42} fill="url(#glow)" /><Rect x={46.5} y={58} width={7} height={44} rx={3.5} fill={gold} />
+        <P d="M50 -8C66 12 78 30 73 46C69 57 59 60 50 66C41 60 31 57 27 46C22 30 34 12 50 -8Z" fill={pearl} /><P d="M50 4C60 19 68 32 65 43C62 51 56 53 50 57C44 53 38 51 35 43C32 32 40 19 50 4Z" fill={gold} /><P d="M50 -4V60" stroke="#FFFFFF" strokeWidth={1.8} strokeLinecap="round" />
+        <Circle cx={50} cy={38} r={6} fill={wine} /><P d="M36 68H64" stroke={gold} strokeWidth={6} strokeLinecap="round" /><Circle cx={50} cy={76} r={4.6} fill={pearl} />
+      </G>);
+    case 'surya': return ( // the sun as a wheel with twelve rays
+      <G transform="translate(50 50)">
+        <Circle cx={0} cy={0} r={54} fill="url(#glow)" /><P d={ring(12, 27, 52, 0.15)} fill={gold} /><P d={ring(12, 27, 42, 0.12, 0.5)} fill={pearl} />
+        <Circle cx={0} cy={0} r={28} fill={wood} /><Circle cx={0} cy={0} r={24} fill={gold} /><P d={ring(12, 7, 22, 0.2)} fill={BROWN} fillOpacity={0.5} /><Circle cx={0} cy={0} r={8} fill={pearl} /><Circle cx={0} cy={0} r={3.2} fill={wine} />
+      </G>);
+    case 'annapurna': return ( // a full bowl and the ladle
+      <G>
+        <G transform="rotate(38 74 30)"><Rect x={71} y={-10} width={6} height={56} rx={3} fill={gold} /><Ellipse cx={74} cy={50} rx={12} ry={9} fill={gold} /></G>
+        <P d="M14 52C16 34 32 24 50 24C68 24 84 34 86 52Z" fill={pearl} /><P d={`${dots(7, 8, 1.3)}${dots(11, 15, 1.3)}`} transform="translate(48 40)" fill="#E3A05E" />
+        <P d="M5 50H95C95 74 76 90 50 90C24 90 5 74 5 50Z" fill={gold} /><Rect x={2} y={47} width={96} height={7} rx={3.5} fill={wood} /><P d="M15 64C25 80 38 84 50 84" stroke="#FFF5DC" strokeWidth={2.6} strokeLinecap="round" fill="none" />
+        <P d={ring(8, 2.5, 9, 0.3)} transform="translate(50 70)" fill={BROWN} fillOpacity={0.7} /><Rect x={32} y={89} width={36} height={8} rx={4} fill={gold} />
+      </G>);
     case 'lamp': return ( // a brass diya
       <G>
         <Circle cx={50} cy={34} r={36} fill="url(#glow)" />

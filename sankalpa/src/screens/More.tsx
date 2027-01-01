@@ -92,21 +92,21 @@ export function Plus({ go }: { go: Go }) {
     <View style={{ flexGrow: 1, backgroundColor: c.ground }}>
       <Band color={c.saffron} kolam="#FFFFFF14" frieze={c.ground} style={{ paddingTop: 8, gap: 12 }}>
         <Button on="dark" kind="plain" label="Close" style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} onPress={() => go('today')} />
-        <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
-          {PATHS.filter((p) => !p.free).map((p) => <Niche key={p.id} id={p.id} color={p.field} size={60} rim={c.goldPale} />)}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+          {PATHS.filter((p) => !p.free).map((p) => <Niche key={p.id} id={p.id} color={p.field} size={52} rim={c.goldPale} />)}
         </View>
         <H style={{ color: c.white, textAlign: 'center' }}>{plus ? 'Plus is open' : 'Go deeper with Plus'}</H>
         {plus ? null : <T style={{ color: c.white, textAlign: 'center' }}>More paths for your intention, and more time to bring it into being.</T>}
       </Band>
       <Band style={{ paddingTop: 12 }}>
         {plus ? <>
-          <T>All techniques, all eight paths and longer vows are yours until {new Date(s.pass!.exp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}.</T>
+          <T>All techniques, all {PATHS.length} paths and longer vows are yours until {new Date(s.pass!.exp).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}.</T>
           {s.pass!.source === 'web' ? <T>Your payment ID is {s.pass!.ref}. Keep it to restore Plus on another browser.</T> : null}
           <Button label="Make a sankalpa" onPress={() => go('create')} />
           <LegalLinks go={go} ids={['refunds', 'contact']} />
         </> : <>
           <View style={{ gap: 8 }}>
-            {[`All ${TECHNIQUES.length} techniques, adding challenges of 7 to 90 days, letters, scripts and more`, 'All eight paths, adding prosperity, learning, love, peace and inner strength', 'Vows of 21 and 41 days', 'Up to three vows at a time', 'Every note you have written, not only the last seven'].map((x) => (
+            {[`All ${TECHNIQUES.length} techniques, adding challenges of 7 to 90 days, letters, scripts and more`, `All ${PATHS.length} deity paths, adding Krishna, Rama, Lakshmi, Saraswati, Shiva and more`, 'Vows of 21 and 41 days', 'Up to three vows at a time', 'Every note you have written, not only the last seven'].map((x) => (
               <View key={x} style={[st.row, { alignItems: 'flex-start' }]}><View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c.gold, marginTop: 7 }} /><T style={{ flex: 1 }}>{x}</T></View>))}
           </View>
           {!onSale ? <T>Plus is not on sale yet. Twenty techniques and three paths are free.</T> : offers === null ? <ActivityIndicator color={c.ink} /> : offers.length === 0 ? <T>Plans could not be loaded. Please try again later.</T> : <>
