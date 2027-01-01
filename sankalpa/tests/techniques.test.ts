@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { isTechnique, readPack } from '../src/packcheck';
 import { describe, expect, it } from 'vitest';
 import { PATHS, WISDOM } from '../src/content';
 import { EMPTY, Entry, State, activeDays, addEntry, addMonths, affirmations, canRun, cardsFor, canon, deleteEntry, isEntry, journal, mergeEntries, patchEntry, pickFor, readBackup, readState, saveWork, sealed, streak, suggested, standOf, underWay, workFor, writeBackup } from '../src/logic';
-import { AFFIRMATIONS, CATEGORIES, EXTRAS, FOCUS, PASSAGES, TECHNIQUES, asksOf, dayOf, stepsOf, techniqueOf } from '../src/techniques';
+import { AFFIRMATIONS, CATEGORIES, EXTRAS, FOCUS, PASSAGES, TECHNIQUES, asksOf, dayOf, installTechniques, isNew, stepsOf, techniqueOf } from '../src/techniques';
 
 const e = (x: Partial<Entry> = {}): Entry => ({ id: 'a', run: 'night', date: '2026-01-01', at: 1, words: { well: 'rain' }, ...x });
 const st = (x: Partial<State> = {}): State => ({ ...EMPTY, ...x });
@@ -109,6 +111,28 @@ describe('the journal', () => {
     expect(r.damaged).toBe(true); expect(r.state.entries).toHaveLength(1); expect(r.state.focus).toEqual(['career']);
     expect(isEntry(e({ run: 'fromthefuture' }))).toBe(true);
   });
+});
+
+describe('techniques that arrive later', () => {
+  const one = { ...techniqueOf('oneday')!, id: 'freshone', no: 81, name: 'A new one', added: '2027-01-10' }, pack = (...t: unknown[]) => JSON.stringify({ v: 1, techniques: t });
+  it('accepts every technique in the app, so the check and the player agree', () => { for (const t of TECHNIQUES) expect(isTechnique(JSON.parse(JSON.stringify(t))), t.id).toBe(true); });
+  it('has a clean content.json that promises nothing', () => {
+    const raw = readFileSync('public/content.json', 'utf8'), all = JSON.parse(raw).techniques;
+    expect(readPack(raw)).toHaveLength(all.length);
+    expect(raw).not.toMatch(/guarantee|universe will|attract|magic|proven/i);
+    for (const t of all) { expect(t.added, t.id).toBeTruthy(); if (!techniqueOf(t.id)) expect(t.no, t.id).toBeGreaterThan(80); }
+  });
+  it('leaves out what is damaged or unknown, and keeps the rest', () => {
+    const bad = [{ ...one, id: 'Bad Id' }, { ...one, id: 'kind', steps: [{ k: 'dance', h: 'x' }] }, { ...one, id: 'link', sources: [{ label: 'x', url: 'javascript:alert(1)' }] }, { ...one, id: 'refs', steps: [{ k: 'say', h: 'x', from: ['nothing'], times: 3 }] }, { ...one, id: 'free' }, null, 7];
+    expect(readPack(pack(...bad, one, one))!.map((t) => t.id)).toEqual(['freshone']);
+    for (const raw of ['', '{', '[]', '{"v":2,"techniques":[]}', '{"v":1}']) expect(readPack(raw), raw).toBeNull();
+  });
+  it('adds, corrects, and can be taken back', () => {
+    installTechniques(readPack(pack(one, { ...techniqueOf('woop')!, name: 'WOOP, corrected' }))!);
+    expect(TECHNIQUES).toHaveLength(81); expect(techniqueOf('freshone')?.name).toBe('A new one'); expect(techniqueOf('woop')?.name).toBe('WOOP, corrected');
+    installTechniques([]); expect(TECHNIQUES).toHaveLength(80); expect(techniqueOf('woop')?.name).toBe('The WOOP Method');
+  });
+  it('is marked New for thirty days', () => { expect(['2027-01-09', '2027-01-10', '2027-02-08', '2027-02-09'].map((d) => isNew(one, d))).toEqual([false, true, true, false]); });
 });
 
 describe('programmes', () => {

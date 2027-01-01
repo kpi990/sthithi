@@ -8,7 +8,7 @@ import { BUSINESS, complete } from '../business';
 import { PATHS, WISDOM, pathOf } from '../content';
 import { EMPTY, addEntry, hasPlus, needsSupport, readBackup, writeBackup } from '../logic';
 import { useSound } from '../sound';
-import { techniqueOf } from '../techniques';
+import { TECHNIQUES, techniqueOf } from '../techniques';
 import type { PlanId } from '../plans';
 import { calendarLink, kind, setReminder } from '../reminder';
 import { useStore } from '../store';
@@ -106,7 +106,7 @@ export function Plus({ go }: { go: Go }) {
           <LegalLinks go={go} ids={['refunds', 'contact']} />
         </> : <>
           <View style={{ gap: 8 }}>
-            {['All 80 techniques, adding challenges of 7 to 90 days, letters, scripts and more', 'All eight paths, adding prosperity, learning, love, peace and inner strength', 'Vows of 21 and 41 days', 'Up to three vows at a time', 'Every note you have written, not only the last seven'].map((x) => (
+            {[`All ${TECHNIQUES.length} techniques, adding challenges of 7 to 90 days, letters, scripts and more`, 'All eight paths, adding prosperity, learning, love, peace and inner strength', 'Vows of 21 and 41 days', 'Up to three vows at a time', 'Every note you have written, not only the last seven'].map((x) => (
               <View key={x} style={[st.row, { alignItems: 'flex-start' }]}><View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c.gold, marginTop: 7 }} /><T style={{ flex: 1 }}>{x}</T></View>))}
           </View>
           {!onSale ? <T>Plus is not on sale yet. Twenty techniques and three paths are free.</T> : offers === null ? <ActivityIndicator color={c.ink} /> : offers.length === 0 ? <T>Plans could not be loaded. Please try again later.</T> : <>

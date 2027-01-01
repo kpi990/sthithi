@@ -8,8 +8,9 @@ import { PLANS, PlanId } from './plans';
 
 export type Offer = { id: PlanId; name: string; price: string; note: string };
 export type Result = { ok: true; pass: Pass } | { ok: false; cancelled?: boolean; message: string };
-export const channel: 'store' | 'web' | 'preview' = 'store';
-export const terms = 'Your subscription renews automatically until you cancel it in your App Store or Google Play settings.';
+const preview = process.env.EXPO_PUBLIC_PREVIEW === '1'; // test builds only: Plus opens without a payment
+export const channel: 'store' | 'web' | 'preview' = preview ? 'preview' : 'store';
+export const terms = preview ? 'This is a test version. No payment is taken.' : 'Your subscription renews automatically until you cancel it in your App Store or Google Play settings.';
 
 const key = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY : process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY;
 let ready = false;
@@ -24,6 +25,7 @@ function toPass(info: CustomerInfo): Pass | null {
 const say = (e: unknown) => (e instanceof Error && e.message ? e.message : 'The store did not respond. Please try again.');
 
 export async function loadOffers(): Promise<Offer[]> {
+  if (preview) return [PLANS.year, PLANS.month];
   if (!init()) return [];
   const o = (await Purchases.getOfferings()).current;
   if (o?.annual) packs.year = o.annual;
@@ -34,6 +36,7 @@ export async function loadOffers(): Promise<Offer[]> {
   });
 }
 export async function buy(id: PlanId): Promise<Result> {
+  if (preview) return { ok: true, pass: { source: 'preview', ref: 'preview', exp: Date.now() + PLANS[id].days * 864e5 } };
   const p = packs[id];
   if (!init() || !p) return { ok: false, message: 'Purchases are not set up yet.' };
   try {
@@ -49,7 +52,8 @@ export async function restore(_ref: string, _contact: string): Promise<Result> {
   } catch (e) { return { ok: false, message: say(e) }; }
 }
 /** On launch: the store's answer replaces whatever is saved. Undefined means it could not be checked. */
-export async function refresh(_saved?: Pass | null): Promise<Pass | null | undefined> {
+export async function refresh(saved?: Pass | null): Promise<Pass | null | undefined> {
+  if (saved?.source === 'preview' && !preview) return null; // a test pass opens nothing in the real app
   if (!init()) return undefined;
   try { return toPass(await Purchases.getCustomerInfo()); } catch { return undefined; }
 }

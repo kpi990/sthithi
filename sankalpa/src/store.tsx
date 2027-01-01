@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
+import { fetchPack, loadPack } from './pack';
 import { EMPTY, State, Vow, localDate, readState } from './logic';
 
 const KEY = 'sankora.v1';
@@ -17,6 +18,7 @@ export function Store({ children, fallback, unreadable }: Props) {
 
   const load = useCallback(async () => {
     setStuck(false);
+    await loadPack();
     try {
       const raw = await AsyncStorage.getItem(KEY);
       const { state, damaged } = readState(raw);
@@ -27,13 +29,15 @@ export function Store({ children, fallback, unreadable }: Props) {
       setS(state);
     } catch { setStuck(true); }
   }, []);
+  const [, setPack] = useState(0);
 
   useEffect(() => {
-    load();
+    const news = () => { fetchPack().then((x) => { if (x) setPack((n) => n + 1); }); };
+    load().then(news);
     // The day must roll over while the app stays open.
     const tick = () => setToday(localDate());
     const t = setInterval(tick, 30_000);
-    const a = AppState.addEventListener('change', tick);
+    const a = AppState.addEventListener('change', (x) => { tick(); if (x === 'active') news(); });
     // Another tab has saved something newer: take it, so this tab cannot undo it.
     const other = (e: StorageEvent) => {
       if (e.key !== KEY || !canSave.current) return;

@@ -3,7 +3,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { Emblem, Niche } from '../art';
 import { canRun, hasPlus, journal, pickFor, standOf, suggested, underWay, workFor } from '../logic';
 import { useStore } from '../store';
-import { CATEGORIES, FOCUS, FocusId, MAX_FOCUS, Plan, Technique, dayOf, TECHNIQUES, techniqueOf } from '../techniques';
+import { CATEGORIES, FOCUS, FocusId, MAX_FOCUS, Plan, Technique, dayOf, isNew, TECHNIQUES, techniqueOf } from '../techniques';
 import { Band, Button, Card, Chips, H, H2, Notice, Small, T, Tag, Top, c, f, st } from '../ui';
 import type { Go } from '../../App';
 
@@ -15,19 +15,19 @@ export function UnderWay({ go }: { go: Go }) {
   return list.length ? <Card><H2>Under way</H2>{list.map(({ t, at }) => <View key={t.id} style={{ gap: 8 }}><T style={{ fontFamily: f.m }}>{t.name}</T><Small>{t.plan!.unit === 'part' ? dayOf(t.plan!, at.day).h : `Day ${at.day} of ${t.plan!.days}${at.ready ? `: ${dayOf(t.plan!, at.day).h}` : ' opens tomorrow'}`}</Small>{at.ready ? <Button kind="light" label="Continue" onPress={() => go('run', t.id)} /> : null}</View>)}</Card> : null;
 }
 export function TechniqueRow({ t, go, plain }: { t: Technique; go: Go; plain?: boolean }) {
-  const { s } = useStore(), locked = !canRun(s, t.id), k = cat(t);
+  const { s, today } = useStore(), locked = !canRun(s, t.id), k = cat(t);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${t.name}. ${t.about} ${t.minutes} minutes${locked ? '. Part of Plus' : ''}`} onPress={() => go('technique', t.id)}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${t.name}. ${t.about} ${t.minutes} minutes${isNew(t, today) ? '. New' : ''}${locked ? '. Part of Plus' : ''}`} onPress={() => go('technique', t.id)}
       style={({ pressed }) => [st.row, { gap: 14, opacity: pressed ? 0.8 : 1 }, plain ? { paddingVertical: 8 } : { backgroundColor: c.white, borderRadius: 24, borderWidth: 1.5, borderColor: c.line, padding: 14 }]}>
       <Niche id={k.emblem} color={k.field} size={54} />
       <View style={{ flex: 1, gap: 1 }}><T style={{ fontFamily: f.m }}>{t.name}</T><Small>{t.about}</Small><Small style={{ color: c.saffron }}>{t.minutes} min, {span(t)}</Small></View>
-      {locked ? <Tag>Plus</Tag> : null}
+      <View style={{ gap: 4 }}>{isNew(t, today) ? <Tag>New</Tag> : null}{locked ? <Tag>Plus</Tag> : null}</View>
     </Pressable>
   );
 }
 
 export function Manifest({ go }: { go: Go }) {
-  const { s } = useStore(), [open, setOpen] = useState<string>('');
+  const { s, today } = useStore(), [open, setOpen] = useState<string>(''), fresh = TECHNIQUES.filter((t) => isNew(t, today)).reverse();
   return (
     <View>
       <Top title="Manifest" sub="Short practices that turn what you seek into what you do." />
@@ -41,6 +41,7 @@ export function Manifest({ go }: { go: Go }) {
           </> : <><T>Choose up to three areas, and Sankora will suggest where to begin.</T><Button label="Choose my focus" onPress={() => go('focus')} /></>}
         </Card>
         <UnderWay go={go} />
+        {fresh.length ? <Card><H2>New in Sankora</H2>{fresh.slice(0, 6).map((t) => <TechniqueRow key={t.id} plain t={t} go={go} />)}</Card> : null}
         <H2>All {TECHNIQUES.length} techniques</H2>
         {CATEGORIES.map((k) => {
           const list = TECHNIQUES.filter((t) => t.category === k.id), on = open === k.id;

@@ -29,6 +29,7 @@ export type Technique = {
   /** Where it comes from, told honestly: tradition, research or a modern habit. */ basis: string; sources?: { label: string; url: string }[];
   level: 'Beginner' | 'Intermediate' | 'Advanced'; minutes: number; often: 'Daily' | 'Weekly' | 'Once' | 'Any time';
   /** Empty when there is a plan. */ steps: Step[]; plan?: Plan; audio: string | null; goals: FocusId[]; free: boolean; done: string; care?: string;
+  /** The day it was added. It is marked New for thirty days. */ added?: string;
 };
 
 export const CATEGORIES: { id: CategoryId; name: string; for: string; emblem: string; field: string }[] = [
@@ -202,6 +203,13 @@ const FIRST: Technique[] = [
 ];
 
 export const TECHNIQUES: Technique[] = [...FIRST, ...MORE].sort((x, y) => x.no - y.no);
+const BUILT_IN = [...TECHNIQUES];
+/** Adds checked techniques from src/pack.ts. One with a known id takes the place of the built-in one, so a mistake can be corrected. */
+export function installTechniques(more: Technique[]) {
+  const ids = new Set(more.map((t) => t.id));
+  TECHNIQUES.splice(0, TECHNIQUES.length, ...[...BUILT_IN.filter((t) => !ids.has(t.id)), ...more].sort((x, y) => x.no - y.no));
+}
+export const isNew = (t: Technique, today: string) => !!t.added && t.added <= today && Date.parse(today) - Date.parse(t.added) < 30 * 864e5;
 
 /** The daily ritual and free writing use the same player. They are not counted as techniques. */
 export type Run = Pick<Technique, 'id' | 'name' | 'about' | 'steps' | 'plan' | 'free' | 'done' | 'minutes'> & { category: CategoryId };

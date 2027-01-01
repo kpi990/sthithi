@@ -122,7 +122,8 @@ export function soundFor(run: Run, x: Step, steps: Step[]): [Track | null, numbe
 
 export function Player({ go, id }: { go: Go; id: string }) {
   const { s, set, today, vow } = useStore();
-  const run = runOf(id)!, date = useRef(today).current; // a practice that crosses midnight counts for the day it began
+  const [run] = useState(() => runOf(id)!); // stays the same even if a correction arrives meanwhile
+  const date = useRef(today).current; // a practice that crosses midnight counts for the day it began
   const [at] = useState(() => standOf(s, id, today)), part = run.plan ? dayOf(run.plan, at.day) : null, steps = stepsOf(run, at.day);
   const [was] = useState(() => { const w = workFor(s, id, today); return w && (w.day ?? 1) === at.day ? w : undefined; });
   const [step, setStep] = useState(was?.step ?? 0), [words, setWords] = useState<Record<string, string>>(was?.words ?? {}), [open, setOpen] = useState(was?.open);
