@@ -52,7 +52,7 @@ To correct a built-in technique, add a corrected copy with the same `id`. An app
 ## Payments
 
 - Web: Razorpay, a one-time payment for a month or a year. The price is set in `api/_lib.ts`, never by the browser.
-- Android and iOS: store subscriptions through RevenueCat.
+- Android and iOS: store subscriptions through RevenueCat. `react-native-purchases` stays on version 11: version 12 dropped CocoaPods, which Expo SDK 58 still uses here.
 
 Set these in the hosting settings. Never commit them.
 

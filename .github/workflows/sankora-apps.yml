@@ -36,12 +36,12 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: sankalpa/package-lock.json }
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 17 }
+        with: { distribution: temurin, java-version: 17, cache: gradle, cache-dependency-path: sankalpa/package-lock.json }
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
       - name: Build
         working-directory: sankalpa/android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
       - run: mkdir -p shots && cp android/app/build/outputs/apk/release/app-release.apk shots/sankora-test.apk && ls -l shots
       - uses: actions/upload-artifact@v4
         with: { name: sankora-android-test, path: sankalpa/shots/sankora-test.apk, retention-days: 30 }
@@ -70,7 +70,7 @@ jobs:
       - run: npm ci
       - run: npx expo prebuild --platform ios --no-install
       - working-directory: sankalpa/ios
-        run: pod install --repo-update
+        run: pod install
       - name: Build for the simulator
         run: |
           set -o pipefail
