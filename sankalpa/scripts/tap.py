@@ -4,7 +4,7 @@ def adb(*a): return subprocess.run(['adb', *a], capture_output=True, timeout=90)
 def screen():
     adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml')
     return adb('exec-out', 'cat', '/sdcard/u.xml').decode(errors='replace')
-def shot(n): open(f'shots/android-{n}.png', 'wb').write(adb('exec-out', 'screencap', '-p'))
+def shot(n): open(f'shots/android-{n}.png', 'wb').write(adb('exec-out', 'screencap', '-p')); print(n, '|', ' | '.join(t for t in re.findall(r' text="([^"]+)"', screen()))[:600])
 def find(words, secs=60):
     end = time.time() + secs
     while time.time() < end:
