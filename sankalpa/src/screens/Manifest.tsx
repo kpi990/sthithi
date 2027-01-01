@@ -20,7 +20,7 @@ export function TechniqueRow({ t, go, plain }: { t: Technique; go: Go; plain?: b
     <Pressable accessibilityRole="button" accessibilityLabel={`${t.name}. ${t.about} ${t.minutes} minutes${locked ? '. Part of Plus' : ''}`} onPress={() => go('technique', t.id)}
       style={({ pressed }) => [st.row, { gap: 14, opacity: pressed ? 0.8 : 1 }, plain ? { paddingVertical: 8 } : { backgroundColor: c.white, borderRadius: 24, borderWidth: 1.5, borderColor: c.line, padding: 14 }]}>
       <Niche id={k.emblem} color={k.field} size={54} />
-      <View style={{ flex: 1, gap: 1 }}><T style={{ fontFamily: f.m }}>{t.name}</T><Small>{t.about}</Small><Small style={{ color: c.saffron }}>No. {t.no}. {t.minutes} min, {span(t)}</Small></View>
+      <View style={{ flex: 1, gap: 1 }}><T style={{ fontFamily: f.m }}>{t.name}</T><Small>{t.about}</Small><Small style={{ color: c.saffron }}>{t.minutes} min, {span(t)}</Small></View>
       {locked ? <Tag>Plus</Tag> : null}
     </Pressable>
   );
