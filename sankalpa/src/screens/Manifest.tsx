@@ -112,7 +112,7 @@ export function Focus({ go }: { go: Go }) {
           <Card><H2>Make your first sankalpa</H2><T>A vow in your own words, kept for eleven days with a story, a mantra and one small step.</T><Button label="Make my first sankalpa" onPress={() => go('create')} /></Card>
           <H2>Or try one practice now</H2>
           <TechniqueRow t={t} go={go} />
-          <Button kind="plain" label="Just show me around" onPress={() => go('today')} />
+          <Button kind="plain" label="Just show me around" onPress={() => { set((x) => ({ ...x, met: true })); go('today'); }} />
         </Band>
       </View>);
   }

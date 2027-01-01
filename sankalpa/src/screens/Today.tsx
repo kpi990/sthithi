@@ -4,7 +4,7 @@ import { accounts, useAccount } from '../account';
 import { Closing, Gear, Dawn, Emblem, Mala, Mandala } from '../art';
 import { pathOf } from '../content';
 import { BRAND } from '../legal';
-import { MAX_ACTIVE, addMonths, dayNumber, hasPlus, journal, kept, logDay, patchEntry, pickFor, reviewDue } from '../logic';
+import { MAX_ACTIVE, isFresh, addMonths, dayNumber, hasPlus, journal, kept, logDay, patchEntry, pickFor, reviewDue } from '../logic';
 import { useStore } from '../store';
 import { Band, Button, Card, H, H2, Small, T, c, f, st } from '../ui';
 import { TechniqueRow, UnderWay } from './Manifest';
@@ -82,7 +82,7 @@ export function Today({ go }: { go: Go }) {
   const { s, set, today, vow } = useStore();
   const width = useWindowDimensions().width;
   const active = s.vows.filter((v) => v.status === 'active');
-  if (!s.vows.length && !s.focus.length && !journal(s).length) return <Welcome go={go} />;
+  if (isFresh(s)) return <Welcome go={go} />;
   const live = vow?.status === 'active' ? vow : null, pick = pickFor(s, today);
   const letter = journal(s).find((e) => e.open && e.open <= today && e.open > addMonths(today, -1));
   const rest = <>

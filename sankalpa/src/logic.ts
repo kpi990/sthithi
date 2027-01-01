@@ -17,7 +17,7 @@ export type Draft = { vowId: string; date: string; step: number; beads: number }
 export type Entry = { id: string; run: string; date: string; at: number; words: Record<string, string>; /** The path a wisdom note belongs to. */ path?: string; /** The step for the day was done. */ did?: boolean; /** A letter stays closed until this day. */ open?: string; /** The day of a programme. */ day?: number; gone?: boolean };
 /** A practice that was started and not finished. */
 export type Work = { run: string; date: string; step: number; words: Record<string, string>; open?: string; day?: number };
-export type State = { v: 1; entries: Entry[]; focus: FocusId[]; work: Work[]; /** Off when the person has muted the practices. */ quiet?: boolean; vows: Vow[]; activeId: string | null; pass: Pass | null; draft: Draft | null; reminder: string | null; /** The account these vows belong to, once signed in. */ owner?: string };
+export type State = { v: 1; entries: Entry[]; focus: FocusId[]; work: Work[]; /** Off when the person has muted the practices. */ quiet?: boolean; /** Has been past the welcome screen, even without choosing anything. */ met?: boolean; vows: Vow[]; activeId: string | null; pass: Pass | null; draft: Draft | null; reminder: string | null; /** The account these vows belong to, once signed in. */ owner?: string };
 export const EMPTY: State = { v: 1, entries: [], focus: [], work: [], vows: [], activeId: null, pass: null, draft: null, reminder: null };
 
 export const LENGTHS = [11, 21, 41];
@@ -114,6 +114,7 @@ export function readState(raw: string | null): { state: State; damaged: boolean 
         draft: f && str(f.vowId) && str(f.date) && Number.isInteger(f.step) && f.step >= 0 && f.step < 5 && Number.isInteger(f.beads) && f.beads >= 0 ? f : null,
         reminder: str(d.reminder) ? d.reminder : null,
         ...(d.quiet === true ? { quiet: true } : {}),
+        ...(d.met === true ? { met: true } : {}),
         ...(str(d.owner) ? { owner: d.owner } : {}),
       },
     };
@@ -181,6 +182,8 @@ export function pickFor(s: State, today: string, now = Date.now()): Technique {
   return list[dayIndex(today) % list.length];
 }
 
+/** Nothing chosen, written or seen yet: the welcome screen is shown. */
+export const isFresh = (s: State) => !s.met && !s.vows.length && !s.focus.length && !journal(s).length;
 /** Where someone stands in a programme: the day that comes next, whether it can be done now, and what they wrote in this round so far. */
 export type Stand = { day: number; ready: boolean; under: boolean; words: Record<string, string> };
 export function standOf(s: State, id: string, today: string): Stand {

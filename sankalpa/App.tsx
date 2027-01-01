@@ -18,7 +18,7 @@ import { Player } from './src/screens/Player';
 import { Today } from './src/screens/Today';
 import { TabIcon } from './src/art';
 import { PATHS } from './src/content';
-import { applyCheck, journal, kept } from './src/logic';
+import { applyCheck, journal, kept, isFresh } from './src/logic';
 import { CATEGORIES, runOf, techniqueOf } from './src/techniques';
 import { Store, useStore } from './src/store';
 import { Band, Button, H, T, c, f } from './src/ui';
@@ -77,7 +77,7 @@ function Shell() {
     return () => a.remove();
   }, [set]);
 
-  const fresh = !s.vows.length && !s.focus.length && !journal(s).length;
+  const fresh = isFresh(s);
   const dark = route.to === 'practice' || route.to === 'run';
   const bare = dark || route.to === 'create' || route.to === 'review' || route.to === 'adjust' || route.to === 'focus' || (route.to === 'today' && fresh);
   const body = {
